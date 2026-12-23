@@ -54,7 +54,7 @@ class HomePage extends GetView<HomeController> {
         );
 
         return SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 10),
+          padding: const EdgeInsets.symmetric(vertical: 10),
           child: Column(
             children: [
               // Summary Balance
@@ -77,11 +77,12 @@ class HomePage extends GetView<HomeController> {
                                 Icon(
                                   Icons.account_balance_wallet,
                                   color: AppTheme.success,
+                                  size: 20,
                                 ),
                                 SizedBox(width: 5),
                                 Text(
                                   Dictionary.totalMain,
-                                  style: Theme.of(context).textTheme.bodyMedium,
+                                  style: Theme.of(context).textTheme.bodySmall,
                                 ),
                               ],
                             ),
@@ -107,12 +108,12 @@ class HomePage extends GetView<HomeController> {
                                 Icon(
                                   Icons.savings,
                                   color: AppTheme.info,
-                                  size: 20,
+                                  size: 15,
                                 ),
                                 SizedBox(width: 5),
                                 Text(
                                   Dictionary.totalSavings,
-                                  style: Theme.of(context).textTheme.bodyMedium,
+                                  style: Theme.of(context).textTheme.bodySmall,
                                 ),
                               ],
                             ),
@@ -135,12 +136,20 @@ class HomePage extends GetView<HomeController> {
                   // Summary Trx (Income, Expense)
                   Expanded(
                     child: Column(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         // Income
-                        CardTrx(totalTrx: totalIncome),
+                        Card(
+                          margin: EdgeInsets.only(bottom: 10, right: 10),
+                          child: CardTrx(totalTrx: totalIncome),
+                        ),
+                        Card(
+                          margin: EdgeInsets.only(right: 10),
+                          child: CardTrx(
+                            totalTrx: totalExpense,
+                            isIncome: false,
+                          ),
+                        ),
                         // Expense
-                        CardTrx(totalTrx: totalExpense, isIncome: false),
                       ],
                     ),
                   ),
@@ -332,36 +341,34 @@ class CardTrx extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 15),
-        child: Row(
-          children: [
-            Row(
-              children: [
-                Icon(
-                  isIncome ? Icons.arrow_downward : Icons.arrow_upward,
-                  color: isIncome ? AppTheme.success : AppTheme.error,
-                  size: 20,
-                ),
-                const SizedBox(width: 5),
-                Text(
-                  isIncome ? Dictionary.income : Dictionary.expense,
-                  style: Theme.of(context).textTheme.bodyMedium,
-                ),
-              ],
-            ),
-            const Spacer(),
-            Text(
-              "+ ${FormatHelper.currencyFormatter.format(totalTrx)}",
-              style: AppTheme.monoTextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-                color: isIncome ? AppTheme.success : AppTheme.error,
+    return Padding(
+      padding: const EdgeInsets.all(10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                isIncome ? Dictionary.income : Dictionary.expense,
+                style: Theme.of(context).textTheme.bodySmall,
               ),
+              Icon(
+                isIncome ? Icons.arrow_downward : Icons.arrow_upward,
+                color: isIncome ? AppTheme.success : AppTheme.error,
+                size: 15,
+              ),
+            ],
+          ),
+          Text(
+            "+ ${FormatHelper.currencyFormatter.format(totalTrx)}",
+            style: AppTheme.monoTextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.bold,
+              color: isIncome ? AppTheme.success : AppTheme.error,
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
