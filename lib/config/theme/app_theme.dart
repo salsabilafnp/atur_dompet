@@ -112,13 +112,13 @@ class AppTheme {
     // Typography
     textTheme: _buildTextTheme(black),
 
-    // Card Theme (Default: 3px border, 0 radius, 0 elevation)
+    // Card Theme
     cardTheme: const CardThemeData(
       color: white,
       elevation: 0,
-      margin: EdgeInsets.all(16), // sp-3
+      margin: EdgeInsets.all(10),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.zero, // NO ROUNDED CORNERS
+        borderRadius: BorderRadius.zero,
         side: BorderSide(color: black, width: 3),
       ),
     ),
@@ -128,7 +128,7 @@ class AppTheme {
       filled: true,
       fillColor: surfaceSunken,
       contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      hintStyle: monoTextStyle(color: black.withOpacity(0.5)),
+      hintStyle: monoTextStyle(color: Colors.black54),
       labelStyle: GoogleFonts.archivoBlack(fontSize: 14, color: black),
       helperStyle: GoogleFonts.workSans(fontSize: 12, color: black),
       errorStyle: GoogleFonts.workSans(fontSize: 12, color: error),
@@ -181,7 +181,7 @@ class AppTheme {
           );
         }),
         padding: WidgetStateProperty.all(
-          const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+          const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
         ),
         textStyle: WidgetStateProperty.all(
           GoogleFonts.archivoBlack(fontSize: 14, letterSpacing: 2.0),

@@ -49,8 +49,8 @@ destination_wallet:wallets!transactions_destination_wallet_id_fkey (*)
         'type': type,
         'amount': amount,
         'note': note,
-        'title': title,
-        'transaction_date': date.toIso8601String(),
+        'title': title ?? '',
+        'transaction_date': _dateOnly(date),
       });
     } catch (e) {
       throw Exception('Gagal mencatat transaksi: $e');
@@ -79,8 +79,8 @@ destination_wallet:wallets!transactions_destination_wallet_id_fkey (*)
             'type': type,
             'amount': amount,
             'note': note,
-            'title': title,
-            'transaction_date': date.toIso8601String(),
+            'title': title ?? '',
+            'transaction_date': _dateOnly(date),
             'updated_at': DateTime.now().toIso8601String(),
           })
           .eq('id', transactionId);
@@ -97,4 +97,9 @@ destination_wallet:wallets!transactions_destination_wallet_id_fkey (*)
       throw Exception('Gagal menghapus transaksi: $e');
     }
   }
+
+  String _dateOnly(DateTime date) =>
+      '${date.year.toString().padLeft(4, '0')}-'
+      '${date.month.toString().padLeft(2, '0')}-'
+      '${date.day.toString().padLeft(2, '0')}';
 }

@@ -1,6 +1,7 @@
 import 'package:atur_dompet/config/utils/category_helper.dart';
 import 'package:atur_dompet/config/utils/dictionary.dart';
 import 'package:atur_dompet/config/utils/format_helper.dart';
+import 'package:atur_dompet/config/utils/route.dart';
 import 'package:atur_dompet/core/components/custom_appbar.dart';
 import 'package:atur_dompet/core/components/custom_notification.dart';
 import 'package:atur_dompet/core/models/wallet.dart';
@@ -13,102 +14,97 @@ class WalletsPage extends GetView<WalletController> {
 
   @override
   Widget build(BuildContext context) {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      controller.fetchWallets();
-    });
+    return DefaultTabController(
+      length: 2,
+      child: Scaffold(
+        appBar: CustomAppBar.standard(title: Dictionary.wallets),
+        body: Obx(() {
+          if (controller.isLoading.value &&
+              controller.savingsWallets.isEmpty &&
+              controller.mainWallets.isEmpty) {
+            return const Center(
+              child: CircularProgressIndicator(color: Colors.black),
+            );
+          }
 
-    return Scaffold(
-      appBar: CustomAppBar.standard(title: Dictionary.wallets),
-      body: Obx(() {
-        if (controller.isLoading.value &&
-            controller.savingsWallets.isEmpty &&
-            controller.mainWallets.isEmpty) {
-          return const Center(
-            child: CircularProgressIndicator(color: Colors.black),
-          );
-        }
-        return RefreshIndicator(
-          onRefresh: () => controller.fetchWallets(),
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // CREATE BUTTON
-                SizedBox(
-                  width: .infinity,
-                  child: ElevatedButton.icon(
-                    icon: const Icon(Icons.add),
-                    iconAlignment: IconAlignment.end,
-                    label: Text(Dictionary.addWalletBtn),
-                    onPressed: () => _showWalletDialog(context),
+          return Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 960),
+              child: Column(
+                children: [
+                  Container(
+                    margin: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+                    decoration: BoxDecoration(
+                      border: Border.all(color: Colors.black, width: 2),
+                    ),
+                    child: const TabBar(
+                      indicator: BoxDecoration(color: Colors.black),
+                      labelColor: Colors.white,
+                      unselectedLabelColor: Colors.black,
+                      tabs: [
+                        Tab(
+                          icon: Icon(Icons.account_balance_wallet_outlined),
+                          text: 'Dompet Utama',
+                        ),
+                        Tab(
+                          icon: Icon(Icons.savings_outlined),
+                          text: 'Tabungan',
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-                const SizedBox(height: 30),
-
-                // EXPENSES
-                Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(5),
-                      decoration: BoxDecoration(
-                        color: Colors.red,
-                        border: Border.all(color: Colors.black, width: 2),
-                      ),
-                      child: Icon(
-                        Icons.credit_card_outlined,
-                        color: Colors.white,
-                        size: 25,
-                      ),
+                  Expanded(
+                    child: TabBarView(
+                      children: [
+                        _buildWalletTab(
+                          context,
+                          wallets: controller.mainWallets,
+                          hasShadow: true,
+                        ),
+                        _buildWalletTab(
+                          context,
+                          wallets: controller.savingsWallets,
+                          hasShadow: false,
+                        ),
+                      ],
                     ),
-                    const SizedBox(width: 15),
-                    Text(
-                      Dictionary.main.toUpperCase(),
-                      style: Theme.of(context).textTheme.headlineMedium,
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 15),
-                _buildWalletList(
-                  context,
-                  wallet: controller.mainWallets,
-                  hasShadow: true,
-                ),
-                const SizedBox(height: 40),
-
-                // SAVINGS
-                Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(5),
-                      decoration: BoxDecoration(
-                        color: Colors.green,
-                        border: Border.all(color: Colors.black, width: 2),
-                      ),
-                      child: Icon(
-                        Icons.savings_outlined,
-                        color: Colors.white,
-                        size: 25,
-                      ),
-                    ),
-                    const SizedBox(width: 15),
-                    Text(
-                      Dictionary.savings.toUpperCase(),
-                      style: Theme.of(context).textTheme.headlineMedium,
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 15),
-                _buildWalletList(
-                  context,
-                  wallet: controller.savingsWallets,
-                  hasShadow: false,
-                ),
-              ],
+                  ),
+                ],
+              ),
             ),
-          ),
-        );
-      }),
+          );
+        }),
+        floatingActionButton: FloatingActionButton.extended(
+          onPressed: () => _showWalletDialog(context),
+          backgroundColor: Colors.black,
+          foregroundColor: Colors.white,
+          icon: const Icon(Icons.add_card_outlined),
+          label: Text(Dictionary.addWalletBtn),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildWalletTab(
+    BuildContext context, {
+    required List<Wallet> wallets,
+    required bool hasShadow,
+  }) {
+    return RefreshIndicator(
+      onRefresh: controller.fetchWallets,
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
+        children: [
+          if (wallets.isEmpty)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 48),
+              child: Center(child: Text(Dictionary.noWallet)),
+            )
+          else
+            _buildWalletList(context, wallet: wallets, hasShadow: hasShadow),
+        ],
+      ),
     );
   }
 
@@ -146,75 +142,87 @@ class WalletsPage extends GetView<WalletController> {
 
           return Padding(
             padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 5),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        wallet.name.toUpperCase(),
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          color: wallet.color != null ? color : Colors.black,
+            child: InkWell(
+              onTap: () =>
+                  Get.toNamed(RouteNames.walletDetail, arguments: wallet),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          wallet.name.toUpperCase(),
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            color: wallet.color != null ? color : Colors.black,
+                          ),
+                        ),
+                        const SizedBox(height: 5),
+                        Text(
+                          "${FormatHelper.currencyFormatter.format(wallet.balance)} / ${FormatHelper.currencyFormatter.format(posLimit)}",
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            color: limitColor,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  // POPUP MENU (MORE VERTICAL)
+                  PopupMenuButton<String>(
+                    icon: const Icon(Icons.more_vert, color: Colors.black),
+                    shape: const RoundedRectangleBorder(
+                      borderRadius: BorderRadius.zero, // Gaya RawBlock
+                      side: BorderSide(color: Colors.black, width: 2),
+                    ),
+                    onSelected: (String value) {
+                      if (value == 'edit') {
+                        _showWalletDialog(context, wallet: wallet);
+                      } else if (value == 'delete') {
+                        _confirmDelete(wallet);
+                      }
+                    },
+                    itemBuilder: (BuildContext context) => [
+                      PopupMenuItem<String>(
+                        value: 'edit',
+                        child: Row(
+                          children: [
+                            const Icon(
+                              Icons.edit,
+                              color: Colors.black,
+                              size: 20,
+                            ),
+                            const SizedBox(width: 10),
+                            Text(Dictionary.editBtn),
+                          ],
                         ),
                       ),
-                      const SizedBox(height: 5),
-                      Text(
-                        "${FormatHelper.currencyFormatter.format(wallet.balance)} / ${FormatHelper.currencyFormatter.format(posLimit)}",
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          color: limitColor,
+                      PopupMenuItem<String>(
+                        value: 'delete',
+                        child: Row(
+                          children: [
+                            const Icon(
+                              Icons.delete,
+                              color: Colors.red,
+                              size: 20,
+                            ),
+                            const SizedBox(width: 10),
+                            Text(
+                              Dictionary.deleteBtn,
+                              style: const TextStyle(
+                                color: Colors.red,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ],
                   ),
-                ),
-
-                // POPUP MENU (MORE VERTICAL)
-                PopupMenuButton<String>(
-                  icon: const Icon(Icons.more_vert, color: Colors.black),
-                  shape: const RoundedRectangleBorder(
-                    borderRadius: BorderRadius.zero, // Gaya RawBlock
-                    side: BorderSide(color: Colors.black, width: 2),
-                  ),
-                  onSelected: (String value) {
-                    if (value == 'edit') {
-                      _showWalletDialog(context, wallet: wallet);
-                    } else if (value == 'delete') {
-                      _confirmDelete(wallet);
-                    }
-                  },
-                  itemBuilder: (BuildContext context) => [
-                    PopupMenuItem<String>(
-                      value: 'edit',
-                      child: Row(
-                        children: [
-                          const Icon(Icons.edit, color: Colors.black, size: 20),
-                          const SizedBox(width: 10),
-                          Text(Dictionary.editBtn),
-                        ],
-                      ),
-                    ),
-                    PopupMenuItem<String>(
-                      value: 'delete',
-                      child: Row(
-                        children: [
-                          const Icon(Icons.delete, color: Colors.red, size: 20),
-                          const SizedBox(width: 10),
-                          Text(
-                            Dictionary.deleteBtn,
-                            style: const TextStyle(
-                              color: Colors.red,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ],
+                ],
+              ),
             ),
           );
         }).toList(),

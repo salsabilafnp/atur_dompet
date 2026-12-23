@@ -2,11 +2,10 @@ import 'package:atur_dompet/config/theme/app_theme.dart';
 import 'package:atur_dompet/config/utils/dictionary.dart';
 import 'package:atur_dompet/config/utils/enum.dart';
 import 'package:atur_dompet/config/utils/format_helper.dart';
+import 'package:atur_dompet/config/utils/route.dart';
 import 'package:atur_dompet/core/components/bar_chart.dart';
 import 'package:atur_dompet/core/components/custom_appbar.dart';
-import 'package:atur_dompet/core/components/pie_chart.dart';
 import 'package:atur_dompet/modules/dashboard/controllers/home_controller.dart';
-import 'package:atur_dompet/modules/dashboard/views/report_export_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -55,68 +54,106 @@ class HomePage extends GetView<HomeController> {
         );
 
         return SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(vertical: 20),
+          padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 10),
           child: Column(
             children: [
-              // Summary Wallet (Main & Savings)
-              Text(
-                Dictionary.wallets.toUpperCase(),
-                style: Theme.of(context).textTheme.displaySmall,
-              ),
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(15),
-                  child: Row(
-                    children: [
-                      // Total Main Wallet
-                      Expanded(
+              // Summary Balance
+              Row(
+                children: [
+                  // Summary Wallets (Main & Savings)
+                  Expanded(
+                    child: Card(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          vertical: 10,
+                          horizontal: 15,
+                        ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
-                              Dictionary.totalMain,
-                              style: Theme.of(context).textTheme.bodyLarge,
+                            // Main Wallet
+                            Row(
+                              children: [
+                                Icon(
+                                  Icons.account_balance_wallet,
+                                  color: AppTheme.success,
+                                ),
+                                SizedBox(width: 5),
+                                Text(
+                                  Dictionary.totalMain,
+                                  style: Theme.of(context).textTheme.bodyMedium,
+                                ),
+                              ],
                             ),
                             Text(
                               FormatHelper.currencyFormatter.format(
                                 totalMainBalance,
                               ),
-                              style: Theme.of(context).textTheme.headlineSmall!
-                                  .copyWith(color: AppTheme.success),
+                              style: AppTheme.monoTextStyle(
+                                fontSize: 20,
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
-                          ],
-                        ),
-                      ),
 
-                      // Total Expense
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              Dictionary.totalSavings,
-                              style: Theme.of(context).textTheme.bodyLarge,
+                            Divider(
+                              color: Colors.black38,
+                              thickness: 1,
+                              height: 15,
+                            ),
+
+                            // Savings Wallets
+                            Row(
+                              children: [
+                                Icon(
+                                  Icons.savings,
+                                  color: AppTheme.info,
+                                  size: 20,
+                                ),
+                                SizedBox(width: 5),
+                                Text(
+                                  Dictionary.totalSavings,
+                                  style: Theme.of(context).textTheme.bodyMedium,
+                                ),
+                              ],
                             ),
                             Text(
                               FormatHelper.currencyFormatter.format(
                                 totalSavingsBalance,
                               ),
-                              style: Theme.of(context).textTheme.headlineSmall!
-                                  .copyWith(color: AppTheme.info),
+                              style: AppTheme.monoTextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.black54,
+                              ),
                             ),
                           ],
                         ),
                       ),
-                    ],
+                    ),
                   ),
-                ),
+
+                  // Summary Trx (Income, Expense)
+                  Expanded(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        // Income
+                        CardTrx(totalTrx: totalIncome),
+                        // Expense
+                        CardTrx(totalTrx: totalExpense, isIncome: false),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(height: 15),
 
               /// Summary Trx
               // Filter Summary (Today, This Week (7 days), This Month, Custom)
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 15),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 15,
+                  vertical: 10,
+                ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -129,7 +166,7 @@ class HomePage extends GetView<HomeController> {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10),
                       decoration: BoxDecoration(
-                        border: Border.all(color: Colors.black, width: 2),
+                        border: Border.all(color: Colors.black, width: 3),
                       ),
                       child: DropdownButtonHideUnderline(
                         child: DropdownButton<String>(
@@ -184,128 +221,148 @@ class HomePage extends GetView<HomeController> {
                 ),
               ),
 
-              // Card Summary Trx (Income, Expense)
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    vertical: 15,
-                    horizontal: 10,
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      // Total Income
-                      Expanded(
-                        child: Row(
-                          children: [
-                            Icon(Icons.arrow_downward, color: AppTheme.success),
-                            const SizedBox(width: 5),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  Dictionary.income,
-                                  style: Theme.of(context).textTheme.bodyLarge,
-                                ),
-                                Text(
-                                  "+ ${FormatHelper.currencyFormatter.format(totalIncome)}",
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .headlineSmall!
-                                      .copyWith(color: AppTheme.success),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-                      // Total Expense
-                      Expanded(
-                        child: Row(
-                          children: [
-                            Icon(Icons.arrow_upward, color: AppTheme.error),
-                            const SizedBox(width: 5),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  Dictionary.expense,
-                                  style: Theme.of(context).textTheme.bodyLarge,
-                                ),
-                                Text(
-                                  "- ${FormatHelper.currencyFormatter.format(totalExpense)}",
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .headlineSmall!
-                                      .copyWith(color: AppTheme.error),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 15),
-
               // Chart Distribution (Expenses by Category, Savings Wallets)
               Container(
                 margin: const EdgeInsets.symmetric(horizontal: 15),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Pie Chart Expense
+                    // Chart Expenses
                     if (expenseChartData.isNotEmpty) ...[
-                      PieChartDistribution(
+                      BarChartDistribution(
                         title: Dictionary.expenseChart,
+                        totalAmount: FormatHelper.currencyFormatter.format(
+                          totalExpense,
+                        ),
+                        amountPercentage: totalIncome > 0
+                            ? (totalExpense / totalIncome * 100)
+                                  .toStringAsFixed(1)
+                            : null,
                         dataItems: expenseChartData,
                       ),
                     ] else ...[
                       const Center(child: Text(Dictionary.noCategory)),
                     ],
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 15),
 
-                    // Bar Chart Savings
-                    if (savingsChartData.isNotEmpty)
+                    // Chart Savings
+                    if (savingsChartData.isNotEmpty) ...[
                       BarChartDistribution(
                         title: Dictionary.savingsChart,
+                        totalAmount: FormatHelper.currencyFormatter.format(
+                          totalSavingsBalance,
+                        ),
                         dataItems: savingsChartData,
-                      )
-                    else
+                      ),
+                    ] else ...[
                       const Padding(
                         padding: EdgeInsets.symmetric(vertical: 20),
                         child: Text(Dictionary.noCategory),
                       ),
+                    ],
                   ],
                 ),
               ),
               const SizedBox(height: 20),
 
+              // View Analytics & Trends
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 15),
                 child: SizedBox(
                   width: double.infinity,
                   child: ElevatedButton.icon(
-                    onPressed: () => showDialog<void>(
-                      context: context,
-                      builder: (_) => ReportExportDialog(
-                        transactions: controller.trxC.allTransactions.toList(),
-                        savingsWalletIds: controller.walletC.savingsWallets
-                            .map((wallet) => wallet.id)
-                            .toSet(),
-                      ),
-                    ),
-                    icon: const Icon(Icons.file_download_outlined),
-                    label: Text(Dictionary.exportReport),
+                    onPressed: () => Get.toNamed(RouteNames.summary),
+                    icon: const Icon(Icons.analytics_outlined),
+                    label: Text(Dictionary.analyticsTrends),
                   ),
                 ),
               ),
+              const SizedBox(height: 10),
+
+              // Budget Settings
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 15),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton.icon(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.white,
+                      foregroundColor: Colors.black,
+                    ),
+                    onPressed: () => Get.toNamed(RouteNames.budgetSetting),
+                    icon: const Icon(Icons.settings_suggest_outlined),
+                    label: Text(Dictionary.budgetSetting),
+                  ),
+                ),
+              ),
+
+              // Export Report Button
+              // Padding(
+              //   padding: const EdgeInsets.symmetric(horizontal: 15),
+              //   child: SizedBox(
+              //     width: double.infinity,
+              //     child: ElevatedButton.icon(
+              //       onPressed: () => showDialog<void>(
+              //         context: context,
+              //         builder: (_) => ReportExportDialog(
+              //           transactions: controller.trxC.allTransactions.toList(),
+              //           savingsWalletIds: controller.walletC.savingsWallets
+              //               .map((wallet) => wallet.id)
+              //               .toSet(),
+              //         ),
+              //       ),
+              //       icon: const Icon(Icons.file_download_outlined),
+              //       label: Text(Dictionary.report),
+              //     ),
+              //   ),
+              // ),
             ],
           ),
         );
       }),
+    );
+  }
+}
+
+class CardTrx extends StatelessWidget {
+  const CardTrx({super.key, required this.totalTrx, this.isIncome = true});
+
+  final double totalTrx;
+  final bool isIncome;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 15),
+        child: Row(
+          children: [
+            Row(
+              children: [
+                Icon(
+                  isIncome ? Icons.arrow_downward : Icons.arrow_upward,
+                  color: isIncome ? AppTheme.success : AppTheme.error,
+                  size: 20,
+                ),
+                const SizedBox(width: 5),
+                Text(
+                  isIncome ? Dictionary.income : Dictionary.expense,
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
+              ],
+            ),
+            const Spacer(),
+            Text(
+              "+ ${FormatHelper.currencyFormatter.format(totalTrx)}",
+              style: AppTheme.monoTextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+                color: isIncome ? AppTheme.success : AppTheme.error,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

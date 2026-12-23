@@ -59,7 +59,7 @@ class ReportExportService {
                 Dictionary.trxDate,
                 Dictionary.transactionType,
                 Dictionary.title,
-                Dictionary.category,
+                Dictionary.categories,
                 Dictionary.notes,
                 Dictionary.amount,
               ],

@@ -31,6 +31,7 @@ class CategoryRepository {
     required String type,
     String? icon,
     String? color,
+    double? monthlyLimit,
   }) async {
     try {
       final userId = _supabase.auth.currentUser!.id;
@@ -41,6 +42,7 @@ class CategoryRepository {
         'type': type,
         'icon': icon,
         'color': color,
+        'monthly_limit': monthlyLimit,
       });
     } catch (e) {
       throw Exception('Gagal membuat kategori baru: $e');
@@ -54,6 +56,7 @@ class CategoryRepository {
     required String type,
     String? icon,
     String? color,
+    double? monthlyLimit,
   }) async {
     try {
       await _supabase
@@ -63,6 +66,7 @@ class CategoryRepository {
             'type': type,
             'icon': icon,
             'color': color,
+            'monthly_limit': monthlyLimit,
             'updated_at': DateTime.now().toIso8601String(),
           })
           .eq('id', categoryId);

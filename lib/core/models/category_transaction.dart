@@ -5,6 +5,7 @@ class CategoryTransaction {
   final String type; // income, expense, transfer
   final String? icon;
   final String? color;
+  final double? monthlyLimit;
 
   CategoryTransaction({
     required this.id,
@@ -13,6 +14,7 @@ class CategoryTransaction {
     required this.type,
     this.icon,
     this.color,
+    this.monthlyLimit,
   });
 
   factory CategoryTransaction.fromJson(Map<String, dynamic> json) {
@@ -23,10 +25,19 @@ class CategoryTransaction {
       type: json['type'] as String,
       icon: json['icon'] as String?,
       color: json['color'] as String?,
+      monthlyLimit: (json['monthly_limit'] as num?)?.toDouble(),
     );
   }
 
   Map<String, dynamic> toJson() {
-    return {'name': name, 'type': type, 'icon': icon, 'color': color};
+    return {
+      'name': name,
+      'type': type,
+      'icon': icon,
+      'color': color,
+      'monthly_limit': monthlyLimit,
+    };
   }
+
+  bool get hasLimit => monthlyLimit != null && monthlyLimit! > 0;
 }

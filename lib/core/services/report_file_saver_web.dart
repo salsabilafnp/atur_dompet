@@ -1,28 +1,32 @@
 import 'dart:async';
-import 'dart:typed_data';
+import 'dart:js_interop';
 
-// This implementation is only selected for browser builds.
-// ignore: avoid_web_libraries_in_flutter
-import 'dart:html' as html;
+import 'package:flutter/foundation.dart';
+import 'package:web/web.dart' as web;
 
 Future<void> saveReportFile(
   Uint8List bytes, {
   required String fileName,
   required String mimeType,
 }) async {
-  final blob = html.Blob([bytes], mimeType);
-  final url = html.Url.createObjectUrlFromBlob(blob);
-  final anchor = html.AnchorElement(href: url)
+  final blobParts = [bytes.toJS].toJS;
+  final blob = web.Blob(blobParts, web.BlobPropertyBag(type: mimeType));
+
+  final url = web.URL.createObjectURL(blob);
+
+  final anchor = web.document.createElement('a') as web.HTMLAnchorElement
+    ..href = url
     ..download = fileName
     ..style.display = 'none';
 
-  html.document.body?.children.add(anchor);
+  web.document.body?.appendChild(anchor);
   anchor.click();
   anchor.remove();
+
   unawaited(
     Future<void>.delayed(
       const Duration(seconds: 1),
-      () => html.Url.revokeObjectUrl(url),
+      () => web.URL.revokeObjectURL(url),
     ),
   );
 }

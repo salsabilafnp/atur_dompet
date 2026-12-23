@@ -1,11 +1,15 @@
+import 'package:atur_dompet/config/theme/app_theme.dart';
 import 'package:atur_dompet/config/utils/category_helper.dart';
+import 'package:atur_dompet/config/utils/currency_input_formatter.dart';
 import 'package:atur_dompet/config/utils/dictionary.dart';
 import 'package:atur_dompet/config/utils/enum.dart';
+import 'package:atur_dompet/config/utils/format_helper.dart';
 import 'package:atur_dompet/core/components/custom_appbar.dart';
 import 'package:atur_dompet/core/components/custom_notification.dart';
 import 'package:atur_dompet/core/models/category_transaction.dart';
 import 'package:atur_dompet/modules/categories/controllers/category_controller.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 
 class CategoryPage extends GetView<CategoryController> {
@@ -14,7 +18,7 @@ class CategoryPage extends GetView<CategoryController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: CustomAppBar.standard(title: Dictionary.category),
+      appBar: CustomAppBar.standard(title: Dictionary.categories),
       body: Obx(() {
         if (controller.isLoading.value &&
             controller.incomeCategories.isEmpty &&
@@ -97,69 +101,137 @@ class CategoryPage extends GetView<CategoryController> {
         children: categories.map((category) {
           return Padding(
             padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 5),
-            child: Row(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(
-                  padding: const EdgeInsets.all(5),
-                  decoration: BoxDecoration(
-                    color: CategoryHelper.hexToColor(category.color),
-                    border: Border.all(color: Colors.black, width: 2),
-                  ),
-                  child: Icon(
-                    CategoryHelper.getIconData(category.icon),
-                    color: Colors.white,
-                    size: 20,
-                  ),
-                ),
-                const SizedBox(width: 15),
-                Expanded(child: Text(category.name.toUpperCase())),
-                // POPUP MENU (MORE VERTICAL)
-                PopupMenuButton<String>(
-                  icon: const Icon(Icons.more_vert, color: Colors.black),
-                  shape: const RoundedRectangleBorder(
-                    borderRadius: BorderRadius.zero,
-                    side: BorderSide(color: Colors.black, width: 2),
-                  ),
-                  onSelected: (String value) {
-                    if (value == 'edit') {
-                      _showCategoryDialog(context, category: category);
-                    } else if (value == 'delete') {
-                      _confirmDelete(category);
-                    }
-                  },
-                  itemBuilder: (BuildContext context) => [
-                    PopupMenuItem<String>(
-                      value: 'edit',
-                      child: Row(
-                        children: [
-                          const Icon(Icons.edit, color: Colors.black, size: 20),
-                          const SizedBox(width: 10),
-                          Text(Dictionary.editBtn),
-                        ],
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(5),
+                      decoration: BoxDecoration(
+                        color: CategoryHelper.hexToColor(category.color),
+                        border: Border.all(color: Colors.black, width: 2),
+                      ),
+                      child: Icon(
+                        CategoryHelper.getIconData(category.icon),
+                        color: Colors.white,
+                        size: 20,
                       ),
                     ),
-                    PopupMenuItem<String>(
-                      value: 'delete',
-                      child: Row(
-                        children: [
-                          const Icon(Icons.delete, color: Colors.red, size: 20),
-                          const SizedBox(width: 10),
-                          Text(
-                            Dictionary.deleteBtn,
-                            style: const TextStyle(
-                              color: Colors.red,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ],
+                    const SizedBox(width: 15),
+                    Expanded(child: Text(category.name.toUpperCase())),
+                    // POPUP MENU (MORE VERTICAL)
+                    PopupMenuButton<String>(
+                      icon: const Icon(Icons.more_vert, color: Colors.black),
+                      shape: const RoundedRectangleBorder(
+                        borderRadius: BorderRadius.zero,
+                        side: BorderSide(color: Colors.black, width: 2),
                       ),
+                      onSelected: (String value) {
+                        if (value == 'edit') {
+                          _showCategoryDialog(context, category: category);
+                        } else if (value == 'delete') {
+                          _confirmDelete(category);
+                        }
+                      },
+                      itemBuilder: (BuildContext context) => [
+                        PopupMenuItem<String>(
+                          value: 'edit',
+                          child: Row(
+                            children: [
+                              const Icon(
+                                Icons.edit,
+                                color: Colors.black,
+                                size: 20,
+                              ),
+                              const SizedBox(width: 10),
+                              Text(Dictionary.editBtn),
+                            ],
+                          ),
+                        ),
+                        PopupMenuItem<String>(
+                          value: 'delete',
+                          child: Row(
+                            children: [
+                              const Icon(
+                                Icons.delete,
+                                color: Colors.red,
+                                size: 20,
+                              ),
+                              const SizedBox(width: 10),
+                              Text(
+                                Dictionary.deleteBtn,
+                                style: const TextStyle(
+                                  color: Colors.red,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
+                if (category.type == TransactionType.expense &&
+                    category.hasLimit)
+                  _buildLimitProgress(category),
               ],
             ),
           );
         }).toList(),
+      ),
+    );
+  }
+
+  Widget _buildLimitProgress(CategoryTransaction category) {
+    final spent = controller.spentThisMonth(category.id);
+    final limit = category.monthlyLimit!;
+    final ratio = (spent / limit).clamp(0.0, 1.0);
+    final isOver = spent > limit;
+    final barColor = isOver
+        ? AppTheme.error
+        : (ratio >= 0.8 ? AppTheme.warning : Colors.black);
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 6, left: 40),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(2),
+            child: LinearProgressIndicator(
+              value: ratio,
+              minHeight: 6,
+              backgroundColor: Colors.grey[300],
+              color: barColor,
+            ),
+          ),
+          const SizedBox(height: 3),
+          Wrap(
+            spacing: 8,
+            runSpacing: 2,
+            children: [
+              Text(
+                '${FormatHelper.currencyFormatter.format(spent)} / ${FormatHelper.currencyFormatter.format(limit)}',
+                style: TextStyle(
+                  fontSize: 11,
+                  color: isOver ? AppTheme.error : Colors.grey[700],
+                  fontWeight: isOver ? FontWeight.bold : FontWeight.normal,
+                ),
+              ),
+              if (isOver)
+                Text(
+                  Dictionary.limitExceeded,
+                  style: const TextStyle(
+                    fontSize: 10,
+                    color: AppTheme.error,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+            ],
+          ),
+        ],
       ),
     );
   }
@@ -182,10 +254,20 @@ class CategoryPage extends GetView<CategoryController> {
                 ? CategoryHelper.hexToColor(category.color)
                 : CategoryHelper.availableColors.first)
             .obs;
+    final limitController = TextEditingController(
+      text: (isEdit && category.monthlyLimit != null)
+          ? category.monthlyLimit!.toInt().toString()
+          : '',
+    );
 
     Get.bottomSheet(
       Container(
-        padding: const EdgeInsets.all(25),
+        padding: EdgeInsets.fromLTRB(
+          25,
+          25,
+          25,
+          MediaQuery.of(context).viewInsets.bottom + 25,
+        ),
         decoration: const BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.vertical(top: Radius.circular(15)),
@@ -230,6 +312,23 @@ class CategoryPage extends GetView<CategoryController> {
                   },
                 ),
                 const SizedBox(height: 15),
+                if (selectedType.value == TransactionType.expense) ...[
+                  TextField(
+                    controller: limitController,
+                    keyboardType: TextInputType.number,
+                    inputFormatters: [
+                      FilteringTextInputFormatter.digitsOnly,
+                      CurrencyInputFormatter(),
+                    ],
+                    decoration: const InputDecoration(
+                      labelText: Dictionary.categoryLimit,
+                      hintText: Dictionary.categoryLimitHint,
+                      prefixIcon: Icon(Icons.pie_chart_outline),
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                  const SizedBox(height: 15),
+                ],
 
                 //  Icon
                 const Text(
@@ -312,6 +411,15 @@ class CategoryPage extends GetView<CategoryController> {
                             final hexColor = CategoryHelper.colorToHex(
                               selectedColor.value,
                             );
+                            final rawLimit = limitController.text.replaceAll(
+                              RegExp(r'[^0-9]'),
+                              '',
+                            );
+                            final monthlyLimit =
+                                selectedType.value == TransactionType.expense &&
+                                    rawLimit.isNotEmpty
+                                ? double.tryParse(rawLimit)
+                                : null;
 
                             if (isEdit) {
                               // EDIT
@@ -321,6 +429,7 @@ class CategoryPage extends GetView<CategoryController> {
                                 type: selectedType.value,
                                 newIcon: selectedIcon.value,
                                 newColor: hexColor,
+                                newMonthlyLimit: monthlyLimit,
                               );
                             } else {
                               // CREATE
@@ -329,6 +438,7 @@ class CategoryPage extends GetView<CategoryController> {
                                 type: selectedType.value,
                                 icon: selectedIcon.value,
                                 color: hexColor,
+                                monthlyLimit: monthlyLimit,
                               );
                             }
                           },

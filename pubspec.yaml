@@ -21,6 +21,7 @@ dependencies:
   excel: ^4.0.6
   pdf: ^3.11.3
   share_plus: ^10.1.4
+  web: ^1.1.1
 
 dev_dependencies:
   flutter_test:

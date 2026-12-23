@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:developer';
 
 import 'package:atur_dompet/config/utils/dictionary.dart';
@@ -21,6 +22,7 @@ class AuthController extends GetxController {
   var isLoading = false.obs;
   var isObsecurePass = true.obs;
   var isObsecureConfirmPass = true.obs;
+  StreamSubscription<AuthState>? _authSubscription;
 
   // text controller
   late TextEditingController nameC,
@@ -48,7 +50,10 @@ class AuthController extends GetxController {
       await fetchProfileData(currentUser.value!.id);
     }
 
-    _authRepo.authStateChanges.listen((data) async {
+    _authSubscription = _authRepo.authStateChanges.listen((data) async {
+      if (data.event == AuthChangeEvent.passwordRecovery) {
+        Get.toNamed(RouteNames.resetPassword);
+      }
       currentUser.value = data.session?.user;
 
       // Jika statusnya login, ambil profilnya. Jika logout, kosongkan.
@@ -58,6 +63,18 @@ class AuthController extends GetxController {
         userProfile.value = null;
       }
     });
+  }
+
+  @override
+  void onClose() {
+    _authSubscription?.cancel();
+    nameC.dispose();
+    emailC.dispose();
+    passwordC.dispose();
+    confirmPasswordC.dispose();
+    newPasswordC.dispose();
+    newConfirmPasswordC.dispose();
+    super.onClose();
   }
 
   // fetch profile data
@@ -187,21 +204,21 @@ class AuthController extends GetxController {
   }
 
   // change password (AUTH-04)
-  Future<void> updatePassword() async {
+  Future<bool> updatePassword({bool popOnSuccess = true}) async {
     final newPassword = newPasswordC.text;
     final confirmPassword = newConfirmPasswordC.text;
 
     if (newPassword.isEmpty || confirmPassword.isEmpty) {
       CustomNotification.showError(Dictionary.formIsRequired);
-      return;
+      return false;
     }
     if (newPassword.length < 6) {
       CustomNotification.showError(Dictionary.passwordTooShort);
-      return;
+      return false;
     }
     if (newPassword != confirmPassword) {
       CustomNotification.showError(Dictionary.passwordNotMatch);
-      return;
+      return false;
     }
 
     try {
@@ -212,12 +229,15 @@ class AuthController extends GetxController {
       isObsecurePass.value = true;
       isObsecureConfirmPass.value = true;
 
-      Get.back();
+      if (popOnSuccess) Get.back();
       CustomNotification.showSuccess(Dictionary.succChangePassword);
+      return true;
     } on AuthException catch (e) {
       CustomNotification.showError(e.message);
+      return false;
     } catch (e) {
       CustomNotification.showError(Dictionary.failChangePassword);
+      return false;
     } finally {
       isLoading.value = false;
     }

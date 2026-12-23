@@ -1,14 +1,19 @@
 // Graphic Chart
+import 'package:atur_dompet/config/theme/app_theme.dart';
 import 'package:atur_dompet/config/utils/category_helper.dart';
 import 'package:flutter/material.dart';
 
 class BarChartDistribution extends StatelessWidget {
   final String title;
+  final String totalAmount;
+  final String? amountPercentage;
   final List<CategoryChartItem> dataItems;
 
   const BarChartDistribution({
     super.key,
     required this.title,
+    required this.totalAmount,
+    this.amountPercentage,
     required this.dataItems,
   });
 
@@ -20,9 +25,22 @@ class BarChartDistribution extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // Header
-        Text(
-          title.toUpperCase(),
-          style: Theme.of(context).textTheme.headlineSmall,
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              title.toUpperCase(),
+              style: Theme.of(context).textTheme.headlineSmall,
+            ),
+            Text(
+              '$totalAmount${amountPercentage == null ? '' : ' ($amountPercentage%)'}',
+              style: AppTheme.monoTextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.bold,
+              ),
+              textAlign: TextAlign.end,
+            ),
+          ],
         ),
         const SizedBox(height: 10),
 

@@ -37,7 +37,7 @@ class Dictionary {
   static const String profile = 'Profile';
   static const String settings = 'Settings';
   static const String transactions = 'Transactions';
-  static const String category = 'Manage Categories';
+  static const String categories = 'Manage Categories';
   static const String wallets = 'Wallets';
   static const String debts = 'Debts & Loans';
   static const String debtLogs = 'Debt Logs';
@@ -47,6 +47,7 @@ class Dictionary {
 
   /// Home
   static const String summary = 'Summary';
+  static const String analyticsTrends = 'Analytics & Trends';
   static const String totalBalance = 'Total Balance';
   static const String totalMain = 'Total Main Wallet';
   static const String totalIncome = 'Total Income';
@@ -54,8 +55,11 @@ class Dictionary {
   static const String totalSavings = 'Total Savings';
   static const String expenseChart = 'Expenses by Category';
   static const String savingsChart = 'Savings Wallets';
-  static const String summaryPDF = 'Export Summary (PDF)';
-  static const String exportReport = 'Export Financial Report (Excel)';
+
+  // Export Report
+  static const String report = 'Financial Report';
+  static const String exportReportPDF = 'Export PDF';
+  static const String exportReportExcel = 'Export Excel';
   static const String monthlyReport = 'Monthly report';
   static const String customDateRange = 'Custom date range';
   static const String chooseMonth = 'Choose a month';
@@ -64,6 +68,28 @@ class Dictionary {
   static const String noTransactionsInRange =
       'No transactions found in this period';
   static const String failExportReport = 'Failed to export report';
+
+  /// Budget Setting
+  static const String budgetSetting = 'Budget Setting';
+  static const String overallMonthlyBudget = 'Overall monthly budget';
+  static const String allocatedToCategories =
+      'allocated to following categories';
+  static const String categoryItem = 'Items';
+  static const String categoryLimit = 'Monthly Limit (Optional)';
+  static const String categoryLimitHint = 'e.g. 1,000,000';
+  static const String noLimit = 'No limit set';
+  static const String limitExceeded = 'Over budget limit!';
+  static const String overBudget = 'Over budget';
+  static const String breakdown = 'Breakdown';
+  static const String trends = 'Trends';
+  static const String moneyOut = 'Money Out';
+  static const String moneyIn = 'Money In';
+  static const String budgetUsed = 'Budget used';
+  static const String ringkasan = 'Summary';
+  static const String reportTransactionCount = 'Transaction Count';
+  static const String totalSavingsInRange = 'Total Savings in Period (Net)';
+  static const String totalBalanceReport = 'Total Balance';
+
   // Report
   static const String reportTitle = 'Financial Report';
   static const String periode = 'Periode';
@@ -71,6 +97,7 @@ class Dictionary {
   static const String endDate = 'End Date';
   static const String noTransactions = 'No transactions found in this period';
   static const String trxDate = 'Transaction Date';
+
   // Filter
   static const String filter = 'Filter Transactions';
   static const String applyFilter = 'Apply Filter';
@@ -83,7 +110,6 @@ class Dictionary {
   static const String filterByCategory = 'Filter By Category';
 
   /// Transaction
-  static const String selectColor = 'Select Color';
   // Options
   static const String all = 'All';
   static const String income = 'Income';
@@ -120,7 +146,7 @@ class Dictionary {
   static const String walletRequired = 'Choose source wallet first';
   static const String destinationWalletRequired =
       'Choose destination wallet first';
-  static const String walletNotSame =
+  static const String walletIsSame =
       'Source wallet and destination wallet must be different';
   static const String categoryRequired = 'Choose category first';
   // Category
@@ -131,6 +157,7 @@ class Dictionary {
   static const String categoryType = 'Category Type';
   static const String categoryIcon = 'Category Icon';
   static const String categoryColor = 'Category Color';
+  static const String selectColor = 'Select Color';
   // Wallet
   static const String addWallet = 'Add Wallet';
   static const String editWallet = 'Edit Wallet';
@@ -143,6 +170,7 @@ class Dictionary {
   static const String addDebts = 'Add Debts';
   static const String editDebts = 'Edit Debts';
   static const String debtsDetail = 'Debts Detail';
+  static const String deleteDebts = 'Delete Debts';
   // Debt Logs
   static const String addDebtLog = 'Add Debt Log';
   static const String editDebtLog = 'Edit Debt Log';

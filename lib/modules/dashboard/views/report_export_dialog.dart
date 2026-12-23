@@ -115,46 +115,51 @@ class _ReportExportDialogState extends State<ReportExportDialog> {
         : _monthFormat.format(_selectedMonth);
 
     return AlertDialog(
-      title: const Text(Dictionary.exportReport),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          AbsorbPointer(
-            absorbing: _isExporting,
-            child: RadioGroup<bool>(
-              groupValue: _useCustomRange,
-              onChanged: (value) {
-                if (value != null) {
-                  setState(() => _useCustomRange = value);
-                }
-              },
-              child: Column(
-                children: [
-                  RadioListTile<bool>(
-                    contentPadding: EdgeInsets.zero,
-                    title: const Text(Dictionary.monthlyReport),
-                    value: false,
-                  ),
-                  RadioListTile<bool>(
-                    contentPadding: EdgeInsets.zero,
-                    title: const Text(Dictionary.customDateRange),
-                    value: true,
-                  ),
-                ],
+      constraints: const BoxConstraints(maxWidth: 520),
+      actionsOverflowDirection: VerticalDirection.down,
+      actionsOverflowButtonSpacing: 8,
+      title: const Text(Dictionary.report),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            AbsorbPointer(
+              absorbing: _isExporting,
+              child: RadioGroup<bool>(
+                groupValue: _useCustomRange,
+                onChanged: (value) {
+                  if (value != null) {
+                    setState(() => _useCustomRange = value);
+                  }
+                },
+                child: Column(
+                  children: [
+                    RadioListTile<bool>(
+                      contentPadding: EdgeInsets.zero,
+                      title: const Text(Dictionary.monthlyReport),
+                      value: false,
+                    ),
+                    RadioListTile<bool>(
+                      contentPadding: EdgeInsets.zero,
+                      title: const Text(Dictionary.customDateRange),
+                      value: true,
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
-          OutlinedButton.icon(
-            onPressed: _isExporting
-                ? null
-                : _useCustomRange
-                ? _selectRange
-                : _selectMonth,
-            icon: const Icon(Icons.calendar_month_outlined),
-            label: Text(dateRangeLabel),
-          ),
-        ],
+            OutlinedButton.icon(
+              onPressed: _isExporting
+                  ? null
+                  : _useCustomRange
+                  ? _selectRange
+                  : _selectMonth,
+              icon: const Icon(Icons.calendar_month_outlined),
+              label: Text(dateRangeLabel),
+            ),
+          ],
+        ),
       ),
       actions: [
         TextButton(
@@ -164,7 +169,7 @@ class _ReportExportDialogState extends State<ReportExportDialog> {
         OutlinedButton.icon(
           onPressed: _isExporting ? null : () => _export(asPdf: true),
           icon: const Icon(Icons.picture_as_pdf_outlined),
-          label: const Text('PDF'),
+          label: const Text(Dictionary.exportReportPDF),
         ),
         FilledButton.icon(
           onPressed: _isExporting ? null : () => _export(asPdf: false),
@@ -175,7 +180,7 @@ class _ReportExportDialogState extends State<ReportExportDialog> {
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
               : const Icon(Icons.table_chart_outlined),
-          label: const Text('Excel'),
+          label: const Text(Dictionary.exportReportExcel),
         ),
       ],
     );

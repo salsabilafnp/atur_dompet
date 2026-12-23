@@ -12,8 +12,9 @@ class TransactionType {
 }
 
 class DebtType {
-  static const String borrow = 'borrow';
-  static const String lend = 'lend';
+  // Nilai harus mengikuti enum `debt_type` pada database.
+  static const String borrow = 'debt';
+  static const String lend = 'loan';
 }
 
 class FilterRange {

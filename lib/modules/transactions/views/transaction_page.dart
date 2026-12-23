@@ -21,7 +21,7 @@ class TransactionsPage extends GetView<TransactionController> {
         actions: [
           IconButton(
             icon: const Icon(Icons.more_vert),
-            tooltip: Dictionary.category,
+            tooltip: Dictionary.categories,
             onPressed: () {
               Get.toNamed(RouteNames.category);
             },
@@ -46,12 +46,22 @@ class TransactionsPage extends GetView<TransactionController> {
                           border: Border.all(color: Colors.black, width: 1),
                         ),
                         child: TextField(
+                          controller: controller.searchTextController,
                           onChanged: controller.setSearchQuery,
                           decoration: InputDecoration(
                             hintText: Dictionary.searchTransaction,
                             prefixIcon: const Icon(
                               Icons.search,
                               color: Colors.black,
+                            ),
+                            suffixIcon: Obx(
+                              () => controller.searchQuery.value.isEmpty
+                                  ? const SizedBox.shrink()
+                                  : IconButton(
+                                      tooltip: 'Hapus pencarian',
+                                      icon: const Icon(Icons.clear),
+                                      onPressed: controller.clearSearchQuery,
+                                    ),
                             ),
                             contentPadding: const EdgeInsets.symmetric(
                               vertical: 15,
@@ -247,6 +257,11 @@ class TransactionsPage extends GetView<TransactionController> {
         : trx.type.toUpperCase();
 
     return InkWell(
+      onTap: () => Get.toNamed(RouteNames.editTransaction, arguments: trx),
+      onLongPress: () => Get.toNamed(
+        RouteNames.transactionLogs,
+        arguments: {'transactionId': trx.id, 'title': 'Riwayat: ${trx.title}'},
+      ),
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 15),
         decoration: BoxDecoration(
@@ -304,7 +319,6 @@ class TransactionsPage extends GetView<TransactionController> {
           ],
         ),
       ),
-      onTap: () => Get.toNamed(RouteNames.editTransaction, arguments: trx),
     );
   }
 

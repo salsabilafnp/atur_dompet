@@ -15,7 +15,7 @@ class DebtRepository {
           .from('debts')
           .select()
           .eq('user_id', userId)
-          .eq('type', type) // 'borrow' atau 'lend'
+          .eq('type', type) // 'debt' atau 'loan'
           .order('status', ascending: false) // 'unpaid' di atas 'paid'
           .order('due_date', ascending: true); // Shortest due date at top
 
@@ -59,7 +59,7 @@ class DebtRepository {
         'person_name': personName,
         'initial_amount': amount,
         'remaining_amount': amount,
-        'due_date': dueDate.toIso8601String(),
+        'due_date': _dateOnly(dueDate),
         'note': note,
       });
 
@@ -67,10 +67,15 @@ class DebtRepository {
       await _supabase.from('transactions').insert({
         'user_id': userId,
         'wallet_id': walletId,
-        'type': type == 'borrow' ? 'debt' : 'loan',
+        'type': type == DebtType.borrow
+            ? TransactionType.debt
+            : TransactionType.loan,
+        'title': type == DebtType.borrow
+            ? 'Pinjam dari $personName'
+            : 'Pinjamkan ke $personName',
         'amount': amount,
         'note': note,
-        'transaction_date': DateTime.now().toIso8601String(),
+        'transaction_date': _dateOnly(DateTime.now()),
       });
     } catch (e) {
       throw Exception('Gagal mencatat data: $e');
@@ -90,9 +95,8 @@ class DebtRepository {
       final userId = _supabase.auth.currentUser!.id;
 
       // Logics
-      // If repayment ('borrow'), tipe: TransactionType.expense
-      // Jika repayment ('lend'), tipe: TransactionType.income
-      final trxType = type == 'borrow'
+      // Pembayaran utang adalah pengeluaran; penerimaan piutang adalah pemasukan.
+      final trxType = type == DebtType.borrow
           ? TransactionType.expense
           : TransactionType.income;
 
@@ -103,9 +107,12 @@ class DebtRepository {
             'user_id': userId,
             'wallet_id': walletId,
             'type': trxType,
+            'title': type == DebtType.borrow
+                ? 'Pembayaran utang'
+                : 'Penerimaan piutang',
             'amount': amount,
             'note': note ?? 'Pembayaran untuk $type',
-            'transaction_date': paymentDate.toIso8601String(),
+            'transaction_date': _dateOnly(paymentDate),
           })
           .select('id')
           .single();
@@ -138,7 +145,7 @@ class DebtRepository {
           .from('debts')
           .update({
             'remaining_amount': amount,
-            'due_date': dueDate.toIso8601String(),
+            'due_date': _dateOnly(dueDate),
             'note': note,
           })
           .eq('id', debtId);
@@ -180,4 +187,9 @@ class DebtRepository {
       throw Exception('Gagal menghapus data: $e');
     }
   }
+
+  String _dateOnly(DateTime date) =>
+      '${date.year.toString().padLeft(4, '0')}-'
+      '${date.month.toString().padLeft(2, '0')}-'
+      '${date.day.toString().padLeft(2, '0')}';
 }

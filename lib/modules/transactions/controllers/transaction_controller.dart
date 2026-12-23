@@ -23,6 +23,7 @@ class TransactionController extends GetxController {
   var isLoading = false.obs;
   // Filter State
   var searchQuery = ''.obs;
+  final TextEditingController searchTextController = TextEditingController();
   var selectedFilter = Dictionary.all.obs;
   var selectedCategoryFilter = ''.obs;
   var selectedDateFilter = FilterRange.allTime.obs;
@@ -53,6 +54,8 @@ class TransactionController extends GetxController {
   void onClose() {
     amountController.dispose();
     noteController.dispose();
+    titleController.dispose();
+    searchTextController.dispose();
     super.onClose();
   }
 
@@ -75,7 +78,7 @@ class TransactionController extends GetxController {
     ];
   }
 
-  List<CategoryTransaction> get availableCategories {
+  RxList<CategoryTransaction> get availableCategories {
     if (formType.value == TransactionType.transfer) {
       return _categoryC.transferCategories;
     } else if (formType.value == TransactionType.expense) {
@@ -119,6 +122,11 @@ class TransactionController extends GetxController {
 
   // Setter Search Query
   void setSearchQuery(String query) => searchQuery.value = query;
+
+  void clearSearchQuery() {
+    searchTextController.clear();
+    searchQuery.value = '';
+  }
 
   // Setter Selected Filter
   void setSelectedFilter(String filter) {

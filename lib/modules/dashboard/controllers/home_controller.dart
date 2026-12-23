@@ -1,5 +1,6 @@
 import 'package:atur_dompet/config/utils/category_helper.dart';
 import 'package:atur_dompet/config/utils/enum.dart';
+import 'package:atur_dompet/config/utils/format_helper.dart';
 import 'package:atur_dompet/core/models/category_transaction.dart';
 import 'package:atur_dompet/core/models/transaction.dart';
 import 'package:atur_dompet/core/models/wallet.dart';
@@ -14,6 +15,86 @@ class HomeController extends GetxController {
   final TransactionController trxC = Get.find<TransactionController>();
 
   var isLoading = false.obs;
+  final breakdownTab = true.obs;
+  final moneyOutSelected = true.obs;
+  final selectedMonth = DateTime(DateTime.now().year, DateTime.now().month).obs;
+
+  void setBreakdownTab(bool value) => breakdownTab.value = value;
+  void setMoneySide(bool value) => moneyOutSelected.value = value;
+
+  void goToPreviousMonth() {
+    selectedMonth.value = DateTime(
+      selectedMonth.value.year,
+      selectedMonth.value.month - 1,
+    );
+  }
+
+  void goToNextMonth() {
+    final now = DateTime.now();
+    final next = DateTime(
+      selectedMonth.value.year,
+      selectedMonth.value.month + 1,
+    );
+    if (!next.isAfter(DateTime(now.year, now.month))) {
+      selectedMonth.value = next;
+    }
+  }
+
+  List<Transaction> transactionsForMonth(DateTime month) => trxC.allTransactions
+      .where(
+        (trx) =>
+            trx.transactionDate.year == month.year &&
+            trx.transactionDate.month == month.month,
+      )
+      .toList();
+
+  double monthIncome(DateTime month) => transactionsForMonth(month)
+      .where((trx) => trx.type == TransactionType.income)
+      .fold(0.0, (sum, trx) => sum + trx.amount);
+
+  double monthExpense(DateTime month) => transactionsForMonth(month)
+      .where((trx) => trx.type == TransactionType.expense)
+      .fold(0.0, (sum, trx) => sum + trx.amount);
+
+  List<CategoryChartItem> get breakdownChartData {
+    final transactions = transactionsForMonth(selectedMonth.value);
+    return moneyOutSelected.value
+        ? getExpenseChartData(categoryC.expenseCategories, transactions)
+        : getIncomeChartData(categoryC.incomeCategories, transactions);
+  }
+
+  double get budgetUsedPercentage {
+    final budget = categoryC.overallMonthlyBudget.value;
+    if (budget <= 0) return 0;
+    return monthExpense(selectedMonth.value) / budget;
+  }
+
+  List<MonthlyTotal> get trendMonths => List.generate(3, (index) {
+    final month = DateTime(
+      selectedMonth.value.year,
+      selectedMonth.value.month - (2 - index),
+    );
+    return MonthlyTotal(
+      month: month,
+      income: monthIncome(month),
+      expense: monthExpense(month),
+    );
+  });
+
+  String get comparisonInsightText {
+    final currentMonth = selectedMonth.value;
+    final previousMonth = DateTime(currentMonth.year, currentMonth.month - 1);
+    final current = moneyOutSelected.value
+        ? monthExpense(currentMonth)
+        : monthIncome(currentMonth);
+    final previous = moneyOutSelected.value
+        ? monthExpense(previousMonth)
+        : monthIncome(previousMonth);
+    final difference = current - previous;
+    final label = moneyOutSelected.value ? 'Pengeluaran' : 'Pemasukan';
+    final direction = difference >= 0 ? 'naik' : 'turun';
+    return '$label $direction ${FormatHelper.currencyFormatter.format(difference.abs())} dibanding bulan sebelumnya';
+  }
 
   // Filter
   var summaryDateFilter = FilterRange.thisMonth.obs;
@@ -30,6 +111,7 @@ class HomeController extends GetxController {
     summaryDateFilter.value = FilterRange.custom;
   }
 
+  // Summary Transactions
   List<Transaction> get filteredSummaryTransactions {
     final startDate = customStartDate.value;
     final endDate = customEndDate.value;
@@ -96,6 +178,37 @@ class HomeController extends GetxController {
     }).toList();
   }
 
+  List<CategoryChartItem> getIncomeChartData(
+    List<CategoryTransaction> categories,
+    List<Transaction> transactions,
+  ) {
+    if (categories.isEmpty || transactions.isEmpty) return [];
+    final totals = <String, double>{};
+    var totalIncome = 0.0;
+
+    for (final trx in transactions) {
+      if (trx.type == TransactionType.income && trx.categoryId != null) {
+        totals[trx.categoryId!] = (totals[trx.categoryId!] ?? 0) + trx.amount;
+        totalIncome += trx.amount;
+      }
+    }
+    if (totalIncome == 0) return [];
+
+    final items =
+        categories.where((category) => (totals[category.id] ?? 0) > 0).map((
+          category,
+        ) {
+          final amount = totals[category.id]!;
+          return CategoryChartItem(
+            categoryName: category.name,
+            percentage: ((amount / totalIncome) * 100).round(),
+            amount: amount,
+            segmentColor: CategoryHelper.hexToColor(category.color),
+          );
+        }).toList()..sort((a, b) => b.percentage.compareTo(a.percentage));
+    return items;
+  }
+
   // Expense to Chart
   List<CategoryChartItem> getExpenseChartData(
     List<CategoryTransaction> categories,
@@ -142,4 +255,16 @@ class HomeController extends GetxController {
     chartItems.sort((a, b) => b.percentage.compareTo(a.percentage));
     return chartItems;
   }
+}
+
+class MonthlyTotal {
+  final DateTime month;
+  final double income;
+  final double expense;
+
+  const MonthlyTotal({
+    required this.month,
+    required this.income,
+    required this.expense,
+  });
 }
