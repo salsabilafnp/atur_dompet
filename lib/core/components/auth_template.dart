@@ -17,51 +17,44 @@ class AuthTemplate extends StatelessWidget {
             if (constraints.maxWidth >= 800) {
               return Padding(
                 padding: const EdgeInsets.all(32),
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 1240),
-                    child: SizedBox.expand(
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Expanded(child: _buildTabletBranding(context)),
-                          const SizedBox(width: 40),
-                          Expanded(
-                            child: Center(
-                              child: ConstrainedBox(
-                                constraints: const BoxConstraints(
-                                  maxWidth: 520,
-                                ),
-                                child: _buildTabletForm(context),
-                              ),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 1240),
+                  child: SizedBox.expand(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Expanded(child: _buildTabletBranding(context)),
+                        const SizedBox(width: 40),
+                        Expanded(
+                          child: Center(
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 520),
+                              child: _buildTabletForm(context),
                             ),
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
               );
             }
 
-            return SingleChildScrollView(
-              padding: const EdgeInsets.all(12),
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 480),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      _buildMobileBranding(context),
-                      const SizedBox(height: 20),
-                      header,
-                      Container(
-                        margin: const EdgeInsets.only(top: 10),
-                        padding: const EdgeInsets.all(12),
-                        child: child,
-                      ),
-                    ],
-                  ),
+            return Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 480),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _buildMobileBranding(context),
+                    const SizedBox(height: 20),
+                    header,
+                    Container(
+                      margin: const EdgeInsets.only(top: 10),
+                      padding: const EdgeInsets.all(15),
+                      child: child,
+                    ),
+                  ],
                 ),
               ),
             );
@@ -87,7 +80,7 @@ class AuthTemplate extends StatelessWidget {
               children: [
                 CircleAvatar(
                   radius: 100,
-                  backgroundColor: AppTheme.white,
+                  backgroundColor: Theme.of(context).colorScheme.onPrimary,
                   child: Padding(
                     padding: const EdgeInsets.all(18),
                     child: Image.asset(
@@ -101,7 +94,7 @@ class AuthTemplate extends StatelessWidget {
                   Dictionary.appTitle,
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.displayMedium?.copyWith(
-                    color: AppTheme.white,
+                    color: Theme.of(context).colorScheme.onPrimary,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -110,7 +103,9 @@ class AuthTemplate extends StatelessWidget {
                   Dictionary.appDescription,
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                    color: AppTheme.white.withValues(alpha: 0.8),
+                    color: Theme.of(
+                      context,
+                    ).colorScheme.onPrimary.withValues(alpha: 0.8),
                   ),
                 ),
               ],
@@ -144,8 +139,8 @@ class AuthTemplate extends StatelessWidget {
     return Column(
       children: [
         CircleAvatar(
-          radius: 38,
-          backgroundColor: AppTheme.black,
+          radius: 50,
+          backgroundColor: Theme.of(context).colorScheme.onPrimary,
           child: Padding(
             padding: const EdgeInsets.all(8),
             child: Image.asset(

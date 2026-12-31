@@ -14,8 +14,8 @@ class Dictionary {
       'Manage your finances easily and effectively';
 
   /// Auth
-  static const String login = 'Login';
-  static const String register = 'Register';
+  static const String login = 'Login to Your Account';
+  static const String register = 'Register New Account';
   static const String logout = 'Logout';
   static const String nickname = 'Nickname';
   static const String email = 'Email';
@@ -80,7 +80,8 @@ class Dictionary {
   static const String noLimit = 'No limit set';
   static const String limitExceeded = 'Over budget limit!';
   static const String overBudget = 'Over budget';
-  static const String notSetBudget = 'No limit set. Click it to set budget limit.';
+  static const String notSetBudget =
+      'No limit set. Click it to set budget limit.';
 
   // Summary
   static const String analysis = 'Analysis';
