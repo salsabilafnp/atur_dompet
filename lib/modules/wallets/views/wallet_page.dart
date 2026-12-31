@@ -62,7 +62,6 @@ class _WalletsPageState extends State<WalletsPage>
                   child: AnimatedBuilder(
                     animation: _tabController.animation!,
                     builder: (context, _) {
-                      // .round() membuat tab langsung berpindah begitu swipe melewati setengah layar
                       final activeIndex = _tabController.animation!.value
                           .round();
                       return SectionTab<int>(
@@ -73,12 +72,12 @@ class _WalletsPageState extends State<WalletsPage>
                         items: const [
                           SectionTabItem(
                             value: 0,
-                            label: 'Dompet Utama',
+                            label: Dictionary.main,
                             icon: Icons.account_balance_wallet_outlined,
                           ),
                           SectionTabItem(
                             value: 1,
-                            label: 'Tabungan',
+                            label: Dictionary.savings,
                             icon: Icons.savings_outlined,
                           ),
                         ],
