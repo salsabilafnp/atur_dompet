@@ -246,6 +246,7 @@ class Dictionary {
   static const String cancelBtn = 'Cancel';
   static const String confirmBtn = 'Confirm';
   static const String detailBtn = 'Detail';
+  static const String clearBtn = 'Clear';
   static const String saveBtn = 'Save';
   static const String createBtn = 'Create';
   static const String editBtn = 'Edit';

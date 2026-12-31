@@ -50,7 +50,7 @@ class RecordTransactionPage extends StatelessWidget {
                   // Amount Section
                   _buildSectionTitle(Dictionary.amount),
                   _buildAmountInput(),
-                  const SizedBox(height: 15),
+                  const SizedBox(height: 12),
 
                   // Title Section
                   _buildSectionTitle(Dictionary.title),
@@ -61,11 +61,11 @@ class RecordTransactionPage extends StatelessWidget {
                       border: InputBorder.none,
                     ),
                   ),
-                  const SizedBox(height: 15),
+                  const SizedBox(height: 12),
 
                   // Type Toggle Section (Expense, Income, Transfer)
                   _buildTypeToggle(),
-                  const SizedBox(height: 15),
+                  const SizedBox(height: 12),
 
                   // Conditional Sections based on Type
                   Obx(() {
@@ -75,11 +75,11 @@ class RecordTransactionPage extends StatelessWidget {
                       return _buildExpenseIncomeSection();
                     }
                   }),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 12),
 
                   // Date Section
                   _buildDatePicker(context),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 12),
 
                   // Notes Section
                   _buildSectionTitle(Dictionary.notes),
@@ -98,19 +98,29 @@ class RecordTransactionPage extends StatelessWidget {
 
           // Submit Button
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 15),
             child: SizedBox(
-              width: .infinity,
-              child: ElevatedButton(
-                onPressed: controller.submitTransaction,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.black,
-                  padding: const EdgeInsets.symmetric(vertical: 15),
-                ),
-                child: Text(
-                  controller.isEditMode.value
-                      ? Dictionary.updateBtn.toUpperCase()
-                      : Dictionary.saveBtn.toUpperCase(),
+              width: double.infinity,
+              child: Obx(
+                () => ElevatedButton(
+                  onPressed: controller.isLoading.value
+                      ? null
+                      : controller.submitTransaction,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.black,
+                    disabledBackgroundColor: Colors.black54,
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                  ),
+                  child: controller.isLoading.value
+                      ? const Text(
+                          Dictionary.loadingBtn,
+                          style: TextStyle(color: Colors.white),
+                        )
+                      : Text(
+                          controller.isEditMode.value
+                              ? Dictionary.updateBtn.toUpperCase()
+                              : Dictionary.saveBtn.toUpperCase(),
+                        ),
                 ),
               ),
             ),
@@ -220,7 +230,7 @@ class RecordTransactionPage extends StatelessWidget {
       children: [
         _buildSectionTitle(Dictionary.sourceWallet),
         _buildWalletDropdown(isSource: true),
-        const SizedBox(height: 15),
+        const SizedBox(height: 12),
 
         Container(
           padding: const EdgeInsets.all(5),
@@ -232,11 +242,11 @@ class RecordTransactionPage extends StatelessWidget {
             child: Icon(Icons.arrow_downward, size: 25, color: Colors.white),
           ),
         ),
-        const SizedBox(height: 15),
+        const SizedBox(height: 12),
 
         _buildSectionTitle(Dictionary.destinationWallet),
         _buildWalletDropdown(isSource: false),
-        const SizedBox(height: 15),
+        const SizedBox(height: 12),
 
         _buildSectionTitle(Dictionary.selectCategory),
         _buildCategoryGrid(),

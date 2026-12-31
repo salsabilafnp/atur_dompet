@@ -52,39 +52,37 @@ class _WalletsPageState extends State<WalletsPage>
           );
         }
 
-        return Center(
+        return Container(
+          padding: const EdgeInsets.all(12),
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 960),
             child: Column(
               children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-                  child: AnimatedBuilder(
-                    animation: _tabController.animation!,
-                    builder: (context, _) {
-                      final activeIndex = _tabController.animation!.value
-                          .round();
-                      return SectionTab<int>(
-                        selectedValue: activeIndex,
-                        onChanged: (value) {
-                          _tabController.animateTo(value);
-                        },
-                        items: const [
-                          SectionTabItem(
-                            value: 0,
-                            label: Dictionary.main,
-                            icon: Icons.account_balance_wallet_outlined,
-                          ),
-                          SectionTabItem(
-                            value: 1,
-                            label: Dictionary.savings,
-                            icon: Icons.savings_outlined,
-                          ),
-                        ],
-                      );
-                    },
-                  ),
+                AnimatedBuilder(
+                  animation: _tabController.animation!,
+                  builder: (context, _) {
+                    final activeIndex = _tabController.animation!.value.round();
+                    return SectionTab<int>(
+                      selectedValue: activeIndex,
+                      onChanged: (value) {
+                        _tabController.animateTo(value);
+                      },
+                      items: const [
+                        SectionTabItem(
+                          value: 0,
+                          label: Dictionary.main,
+                          icon: Icons.account_balance_wallet_outlined,
+                        ),
+                        SectionTabItem(
+                          value: 1,
+                          label: Dictionary.savings,
+                          icon: Icons.savings_outlined,
+                        ),
+                      ],
+                    );
+                  },
                 ),
+                SizedBox(height: 15),
                 Expanded(
                   child: TabBarView(
                     controller: _tabController,
@@ -127,13 +125,10 @@ class _WalletsPageState extends State<WalletsPage>
       onRefresh: controller.fetchWallets,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
+
         children: [
           if (wallets.isEmpty)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 48),
-              child: Center(child: Text(Dictionary.noWallet)),
-            )
+            Center(child: Text(Dictionary.noWallet))
           else
             _buildWalletList(context, wallet: wallets, hasShadow: hasShadow),
         ],

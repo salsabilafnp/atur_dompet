@@ -106,6 +106,14 @@ class TransactionController extends GetxController {
     }
   }
 
+  // Getter Wallet Name
+  String getWalletName(String? walletId) {
+    if (walletId == null || walletId.isEmpty) return '';
+    final allWallets = [..._walletC.mainWallets, ..._walletC.savingsWallets];
+    final wallet = allWallets.firstWhereOrNull((w) => w.id == walletId);
+    return wallet?.name ?? '';
+  }
+
   // Get Transactions (TRX-04)
   Future<void> fetchTransactions() async {
     isLoading.value = true;

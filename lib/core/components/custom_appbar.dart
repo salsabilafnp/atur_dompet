@@ -32,7 +32,7 @@ class CustomAppBar {
 
         return Text(
           '$greeting, $nickname 👋',
-          style: Get.textTheme.headlineMedium,
+          style: Get.textTheme.headlineLarge,
         );
       }),
       bottom: PreferredSize(
@@ -161,7 +161,7 @@ class CustomAppBar {
       elevation: 0,
       backgroundColor: Colors.white,
       centerTitle: true,
-      title: Text(title, style: Get.textTheme.labelLarge),
+      title: Text(title, style: Get.textTheme.headlineLarge),
       actions: actions,
       bottom: PreferredSize(
         preferredSize: const Size.fromHeight(2.0),

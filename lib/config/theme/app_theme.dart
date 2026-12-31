@@ -25,7 +25,7 @@ class AppTheme {
     return TextTheme(
       // Headlines - Archivo Black
       displayLarge: GoogleFonts.archivoBlack(
-        fontSize: 48,
+        fontSize: 36,
         height: 1.0,
         color: textColor,
       ),
@@ -39,8 +39,14 @@ class AppTheme {
         height: 1.1,
         color: textColor,
       ),
-      headlineMedium: GoogleFonts.workSans(
+      headlineLarge: GoogleFonts.workSans(
         fontSize: 24,
+        fontWeight: FontWeight.w600,
+        height: 1.2,
+        color: textColor,
+      ),
+      headlineMedium: GoogleFonts.workSans(
+        fontSize: 21,
         fontWeight: FontWeight.w600,
         height: 1.2,
         color: textColor,
@@ -75,6 +81,11 @@ class AppTheme {
       ),
       labelMedium: GoogleFonts.archivoBlack(
         fontSize: 12,
+        letterSpacing: 2.0,
+        color: textColor,
+      ),
+      labelSmall: GoogleFonts.archivoBlack(
+        fontSize: 11,
         letterSpacing: 2.0,
         color: textColor,
       ),
@@ -235,10 +246,10 @@ class AppTheme {
           return black;
         }),
         textStyle: WidgetStateProperty.all(
-          GoogleFonts.workSans(
+          GoogleFonts.archivoBlack(
             fontSize: 14,
+            letterSpacing: 2.0,
             fontWeight: FontWeight.bold,
-            decoration: TextDecoration.underline,
           ),
         ),
       ),

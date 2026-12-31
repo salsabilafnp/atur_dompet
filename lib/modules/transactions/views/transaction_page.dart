@@ -59,7 +59,7 @@ class TransactionsPage extends GetView<TransactionController> {
                               () => controller.searchQuery.value.isEmpty
                                   ? const SizedBox.shrink()
                                   : IconButton(
-                                      tooltip: 'Hapus pencarian',
+                                      tooltip: Dictionary.clearBtn,
                                       icon: const Icon(Icons.clear),
                                       onPressed: controller.clearSearchQuery,
                                     ),
@@ -133,27 +133,17 @@ class TransactionsPage extends GetView<TransactionController> {
                   await controller.fetchTransactions();
                 },
                 child: groups.isEmpty
-                    ? ListView(
-                        physics: const AlwaysScrollableScrollPhysics(),
-                        children: [
-                          SizedBox(
-                            height: MediaQuery.of(context).size.height * 0.4,
-                            child: Center(
-                              child: Text(Dictionary.noTransaction),
-                            ),
-                          ),
-                        ],
-                      )
+                    ? Center(child: Text(Dictionary.noTransaction))
                     : ListView.builder(
                         physics: const AlwaysScrollableScrollPhysics(),
-                        padding: const EdgeInsets.all(10),
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
                         itemCount: groups.keys.length,
                         itemBuilder: (context, index) {
                           final dateKey = groups.keys.elementAt(index);
                           final trxs = groups[dateKey]!;
 
                           return Padding(
-                            padding: const EdgeInsets.only(bottom: 15),
+                            padding: const EdgeInsets.only(bottom: 12),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
@@ -168,7 +158,7 @@ class TransactionsPage extends GetView<TransactionController> {
                                     ),
                                   ),
                                   padding: const EdgeInsets.only(bottom: 5),
-                                  margin: const EdgeInsets.only(bottom: 15),
+                                  margin: const EdgeInsets.only(bottom: 8),
                                   child: Text(
                                     dateKey.toUpperCase(),
                                     style: Theme.of(
@@ -254,14 +244,35 @@ class TransactionsPage extends GetView<TransactionController> {
         ? trx.title.toUpperCase()
         : trx.type.toUpperCase();
 
+    final categoryLabel =
+        (trx.categoryName != null && trx.categoryName!.isNotEmpty)
+        ? trx.categoryName!.toUpperCase()
+        : '';
+    final sourceWalletName = controller
+        .getWalletName(trx.walletId)
+        .toUpperCase();
+    final destWalletName = controller
+        .getWalletName(trx.destinationWalletId)
+        .toUpperCase();
+
+    final walletLabel =
+        (trx.type == TransactionType.transfer && destWalletName.isNotEmpty)
+        ? '$sourceWalletName → $destWalletName'
+        : sourceWalletName;
+
+    final subtitle = [
+      if (categoryLabel.isNotEmpty) categoryLabel,
+      if (walletLabel.isNotEmpty) walletLabel,
+    ].join(' - ');
+
     return InkWell(
       onTap: () => Get.toNamed(RouteNames.editTransaction, arguments: trx),
-      onLongPress: () => Get.toNamed(
-        RouteNames.transactionLogs,
-        arguments: {'transactionId': trx.id, 'title': 'Riwayat: ${trx.title}'},
-      ),
+      // onLongPress: () => Get.toNamed(
+      //   RouteNames.transactionLogs,
+      //   arguments: {'transactionId': trx.id, 'title': 'Riwayat: ${trx.title}'},
+      // ),
       child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 15),
+        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
         decoration: BoxDecoration(
           border: Border(bottom: BorderSide(color: Colors.black, width: 2)),
         ),
@@ -277,10 +288,10 @@ class TransactionsPage extends GetView<TransactionController> {
               child: Icon(
                 CategoryHelper.getIconData(trx.categoryIcon),
                 color: Colors.white,
-                size: 20,
+                size: 18,
               ),
             ),
-            const SizedBox(width: 15),
+            const SizedBox(width: 12),
 
             // Texts (Title & Subtitle)
             Expanded(
@@ -295,8 +306,8 @@ class TransactionsPage extends GetView<TransactionController> {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    "${trx.type.toUpperCase()} ${trx.categoryName != null && trx.categoryName!.isNotEmpty ? "- ${trx.categoryName!.toUpperCase()}" : ""}",
-                    style: Theme.of(Get.context!).textTheme.bodySmall,
+                    subtitle,
+                    style: Get.context!.textTheme.bodySmall,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -307,11 +318,9 @@ class TransactionsPage extends GetView<TransactionController> {
             // Amount
             Text(
               '$amountPrefix${FormatHelper.currencyFormatter.format(trx.amount)}',
-              style: TextStyle(
+              style: AppTheme.monoTextStyle(
                 color: amountColor,
-                fontWeight: FontWeight.w900,
-                fontFamily: 'monospace',
-                fontSize: 16,
+                fontWeight: FontWeight.bold,
               ),
             ),
           ],
