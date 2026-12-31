@@ -1,3 +1,4 @@
+import 'package:atur_dompet/config/theme/app_theme.dart';
 import 'package:atur_dompet/config/utils/category_helper.dart';
 import 'package:atur_dompet/config/utils/format_helper.dart';
 import 'package:fl_chart/fl_chart.dart';
@@ -36,14 +37,13 @@ class PieChartDistribution extends StatelessWidget {
           const SizedBox(height: 10),
         ],
         SizedBox(
-          height: 220,
+          height: 225,
           child: Stack(
             alignment: Alignment.center,
             children: [
               PieChart(
                 PieChartData(
-                  sectionsSpace: 2,
-                  centerSpaceRadius: 52,
+                  centerSpaceRadius: 50,
                   pieTouchData: PieTouchData(
                     touchCallback: (event, pieTouchResponse) {
                       if (!event.isInterestedForInteractions ||
@@ -65,7 +65,7 @@ class PieChartDistribution extends StatelessWidget {
                       color: data.segmentColor,
                       value: data.percentage.toDouble(),
                       title: '${data.percentage}%',
-                      radius: 88,
+                      radius: 60,
                       titleStyle: const TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
@@ -93,9 +93,9 @@ class PieChartDistribution extends StatelessWidget {
                         fit: BoxFit.scaleDown,
                         child: Text(
                           FormatHelper.currencyFormatter.format(total),
-                          style: const TextStyle(
+                          style: AppTheme.monoTextStyle(
                             fontSize: 12,
-                            fontWeight: FontWeight.w900,
+                            fontWeight: FontWeight.bold,
                           ),
                         ),
                       ),
@@ -105,37 +105,6 @@ class PieChartDistribution extends StatelessWidget {
               ),
             ],
           ),
-        ),
-        const Divider(height: 3, thickness: 3, color: Colors.black),
-        const SizedBox(height: 12),
-        Wrap(
-          spacing: 10,
-          runSpacing: 8,
-          children: dataItems.map((item) {
-            return InkWell(
-              onTap: () => showChartDetailSheet(item),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: 15,
-                    height: 15,
-                    decoration: BoxDecoration(
-                      color: item.segmentColor,
-                      border: Border.all(color: Colors.black, width: 1),
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                  Text(
-                    item.categoryName.toUpperCase(),
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ],
-              ),
-            );
-          }).toList(),
         ),
       ],
     );

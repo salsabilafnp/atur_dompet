@@ -4,6 +4,7 @@ import 'package:atur_dompet/config/utils/currency_input_formatter.dart';
 import 'package:atur_dompet/config/utils/dictionary.dart';
 import 'package:atur_dompet/config/utils/enum.dart';
 import 'package:atur_dompet/config/utils/format_helper.dart';
+import 'package:atur_dompet/core/components/app_bottom_sheet.dart';
 import 'package:atur_dompet/core/components/custom_appbar.dart';
 import 'package:atur_dompet/core/components/custom_notification.dart';
 import 'package:atur_dompet/core/models/category_transaction.dart';
@@ -18,7 +19,7 @@ class CategoryPage extends GetView<CategoryController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: CustomAppBar.standard(title: Dictionary.categories),
+      appBar: CustomAppBar.standard(title: Dictionary.manageCategories),
       body: Obx(() {
         if (controller.isLoading.value &&
             controller.incomeCategories.isEmpty &&
@@ -30,7 +31,7 @@ class CategoryPage extends GetView<CategoryController> {
         return RefreshIndicator(
           onRefresh: () => controller.fetchCategories(),
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.all(12),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -260,202 +261,184 @@ class CategoryPage extends GetView<CategoryController> {
           : '',
     );
 
-    Get.bottomSheet(
-      Container(
-        padding: EdgeInsets.fromLTRB(
-          25,
-          25,
-          25,
-          MediaQuery.of(context).viewInsets.bottom + 25,
-        ),
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(15)),
-        ),
-        child: SingleChildScrollView(
-          child: Obx(
-            () => Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  isEdit ? Dictionary.editCategory : Dictionary.addCategory,
-                  style: Get.textTheme.headlineSmall,
-                ),
-                const SizedBox(height: 15),
+    AppBottomSheet.show(
+      context: context,
+      child: Obx(
+        () => Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              isEdit ? Dictionary.editCategory : Dictionary.addCategory,
+              style: Get.textTheme.headlineSmall,
+            ),
+            const SizedBox(height: 15),
 
-                // Input Name
-                TextField(
-                  controller: nameController,
-                  decoration: const InputDecoration(
-                    labelText: Dictionary.categoryName,
-                    border: OutlineInputBorder(),
-                  ),
-                ),
-                const SizedBox(height: 15),
+            // Input Name
+            TextField(
+              controller: nameController,
+              decoration: const InputDecoration(
+                labelText: Dictionary.categoryName,
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 15),
 
-                // Tipe (Income / Expense)
-                SegmentedButton<String>(
-                  segments: const [
-                    ButtonSegment(
-                      value: TransactionType.income,
-                      label: Text(Dictionary.income),
-                    ),
-                    ButtonSegment(
-                      value: TransactionType.expense,
-                      label: Text(Dictionary.expense),
-                    ),
-                  ],
-                  selected: {selectedType.value},
-                  onSelectionChanged: (Set<String> newSelection) {
-                    selectedType.value = newSelection.first;
-                  },
+            // Tipe (Income / Expense)
+            SegmentedButton<String>(
+              segments: const [
+                ButtonSegment(
+                  value: TransactionType.income,
+                  label: Text(Dictionary.income),
                 ),
-                const SizedBox(height: 15),
-                if (selectedType.value == TransactionType.expense) ...[
-                  TextField(
-                    controller: limitController,
-                    keyboardType: TextInputType.number,
-                    inputFormatters: [
-                      FilteringTextInputFormatter.digitsOnly,
-                      CurrencyInputFormatter(),
-                    ],
-                    decoration: const InputDecoration(
-                      labelText: Dictionary.categoryLimit,
-                      hintText: Dictionary.categoryLimitHint,
-                      prefixIcon: Icon(Icons.pie_chart_outline),
-                      border: OutlineInputBorder(),
-                    ),
-                  ),
-                  const SizedBox(height: 15),
-                ],
-
-                //  Icon
-                const Text(
-                  Dictionary.categoryIcon,
-                  style: TextStyle(fontWeight: FontWeight.bold),
-                ),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 10,
-                  runSpacing: 10,
-                  children: CategoryHelper.availableIcons.keys.map((iconKey) {
-                    final isSelected = selectedIcon.value == iconKey;
-                    return InkWell(
-                      onTap: () => selectedIcon.value = iconKey,
-                      child: CircleAvatar(
-                        backgroundColor: isSelected
-                            ? Colors.black
-                            : Colors.grey.shade200,
-                        child: Icon(
-                          CategoryHelper.availableIcons[iconKey],
-                          color: isSelected ? Colors.white : Colors.black,
-                        ),
-                      ),
-                    );
-                  }).toList(),
-                ),
-                const SizedBox(height: 15),
-
-                // Color
-                const Text(
-                  Dictionary.selectColor,
-                  style: TextStyle(fontWeight: FontWeight.bold),
-                ),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 10,
-                  runSpacing: 10,
-                  children: CategoryHelper.availableColors.map((color) {
-                    final isSelected = selectedColor.value == color;
-                    return InkWell(
-                      onTap: () => selectedColor.value = color,
-                      child: Container(
-                        width: 40,
-                        height: 40,
-                        decoration: BoxDecoration(
-                          color: color,
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: isSelected
-                                ? Colors.black
-                                : Colors.transparent,
-                            width: 3,
-                          ),
-                        ),
-                      ),
-                    );
-                  }).toList(),
-                ),
-                const SizedBox(height: 20),
-
-                // Save Button
-                SizedBox(
-                  width: double.infinity,
-                  height: 50,
-                  child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.black,
-                    ),
-                    onPressed: controller.isLoading.value
-                        ? null
-                        : () {
-                            if (nameController.text.isEmpty ||
-                                selectedIcon.value.isEmpty) {
-                              CustomNotification.showError(
-                                Dictionary.formIsRequired,
-                              );
-                              return;
-                            }
-                            // Convert to hext
-                            final hexColor = CategoryHelper.colorToHex(
-                              selectedColor.value,
-                            );
-                            final rawLimit = limitController.text.replaceAll(
-                              RegExp(r'[^0-9]'),
-                              '',
-                            );
-                            final monthlyLimit =
-                                selectedType.value == TransactionType.expense &&
-                                    rawLimit.isNotEmpty
-                                ? double.tryParse(rawLimit)
-                                : null;
-
-                            if (isEdit) {
-                              // EDIT
-                              controller.editCategory(
-                                category,
-                                newName: nameController.text.trim(),
-                                type: selectedType.value,
-                                newIcon: selectedIcon.value,
-                                newColor: hexColor,
-                                newMonthlyLimit: monthlyLimit,
-                              );
-                            } else {
-                              // CREATE
-                              controller.addCategory(
-                                name: nameController.text.trim(),
-                                type: selectedType.value,
-                                icon: selectedIcon.value,
-                                color: hexColor,
-                                monthlyLimit: monthlyLimit,
-                              );
-                            }
-                          },
-                    child: controller.isLoading.value
-                        ? const CircularProgressIndicator(color: Colors.white)
-                        : Text(
-                            isEdit ? Dictionary.updateBtn : Dictionary.saveBtn,
-                            style: TextStyle(color: Colors.white),
-                          ),
-                  ),
+                ButtonSegment(
+                  value: TransactionType.expense,
+                  label: Text(Dictionary.expense),
                 ),
               ],
+              selected: {selectedType.value},
+              onSelectionChanged: (Set<String> newSelection) {
+                selectedType.value = newSelection.first;
+              },
             ),
-          ),
+            const SizedBox(height: 15),
+            if (selectedType.value == TransactionType.expense) ...[
+              TextField(
+                controller: limitController,
+                keyboardType: TextInputType.number,
+                inputFormatters: [
+                  FilteringTextInputFormatter.digitsOnly,
+                  CurrencyInputFormatter(),
+                ],
+                decoration: const InputDecoration(
+                  labelText: Dictionary.categoryLimit,
+                  hintText: Dictionary.categoryLimitHint,
+                  prefixIcon: Icon(Icons.pie_chart_outline),
+                  border: OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 15),
+            ],
+
+            // Icon
+            const Text(
+              Dictionary.categoryIcon,
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 10,
+              runSpacing: 10,
+              children: CategoryHelper.availableIcons.keys.map((iconKey) {
+                final isSelected = selectedIcon.value == iconKey;
+                return InkWell(
+                  onTap: () => selectedIcon.value = iconKey,
+                  child: CircleAvatar(
+                    backgroundColor: isSelected
+                        ? Colors.black
+                        : Colors.grey.shade200,
+                    child: Icon(
+                      CategoryHelper.availableIcons[iconKey],
+                      color: isSelected ? Colors.white : Colors.black,
+                    ),
+                  ),
+                );
+              }).toList(),
+            ),
+            const SizedBox(height: 15),
+
+            // Color
+            const Text(
+              Dictionary.selectColor,
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 10,
+              runSpacing: 10,
+              children: CategoryHelper.availableColors.map((color) {
+                final isSelected = selectedColor.value == color;
+                return InkWell(
+                  onTap: () => selectedColor.value = color,
+                  child: Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: color,
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: isSelected ? Colors.black : Colors.transparent,
+                        width: 3,
+                      ),
+                    ),
+                  ),
+                );
+              }).toList(),
+            ),
+            const SizedBox(height: 20),
+
+            // Save Button
+            SizedBox(
+              width: double.infinity,
+              height: 50,
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(backgroundColor: Colors.black),
+                onPressed: controller.isLoading.value
+                    ? null
+                    : () {
+                        if (nameController.text.isEmpty ||
+                            selectedIcon.value.isEmpty) {
+                          CustomNotification.showError(
+                            Dictionary.formIsRequired,
+                          );
+                          return;
+                        }
+                        // Convert to hex
+                        final hexColor = CategoryHelper.colorToHex(
+                          selectedColor.value,
+                        );
+                        final rawLimit = limitController.text.replaceAll(
+                          RegExp(r'[^0-9]'),
+                          '',
+                        );
+                        final monthlyLimit =
+                            selectedType.value == TransactionType.expense &&
+                                rawLimit.isNotEmpty
+                            ? double.tryParse(rawLimit)
+                            : null;
+
+                        if (isEdit) {
+                          // EDIT
+                          controller.editCategory(
+                            category,
+                            newName: nameController.text.trim(),
+                            type: selectedType.value,
+                            newIcon: selectedIcon.value,
+                            newColor: hexColor,
+                            newMonthlyLimit: monthlyLimit,
+                          );
+                        } else {
+                          // CREATE
+                          controller.addCategory(
+                            name: nameController.text.trim(),
+                            type: selectedType.value,
+                            icon: selectedIcon.value,
+                            color: hexColor,
+                            monthlyLimit: monthlyLimit,
+                          );
+                        }
+                      },
+                child: controller.isLoading.value
+                    ? const CircularProgressIndicator(color: Colors.white)
+                    : Text(
+                        isEdit ? Dictionary.updateBtn : Dictionary.saveBtn,
+                        style: const TextStyle(color: Colors.white),
+                      ),
+              ),
+            ),
+          ],
         ),
       ),
-      isScrollControlled: true,
     );
   }
 

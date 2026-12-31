@@ -4,9 +4,6 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
-/// Bar chart vertikal untuk tren bulanan (Money Out / Money In), mirip
-/// tampilan "Trends" pada referensi desain. Bulan yang sedang dipilih
-/// (paling kanan) ditandai warna solid, bulan lain warna pudar.
 class MonthlyTrendChart extends StatelessWidget {
   final List<MonthlyTotal> months;
   final bool showExpense; // true = pakai nilai expense, false = income
@@ -76,7 +73,9 @@ class MonthlyTrendChart extends StatelessWidget {
                       DateFormat('MMM').format(months[index].month),
                       style: TextStyle(
                         fontSize: 12,
-                        fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                        fontWeight: isSelected
+                            ? FontWeight.bold
+                            : FontWeight.normal,
                         color: isSelected
                             ? (showExpense ? AppTheme.error : Colors.black)
                             : Colors.grey,
@@ -88,7 +87,9 @@ class MonthlyTrendChart extends StatelessWidget {
             ),
           ),
           barGroups: List.generate(months.length, (index) {
-            final value = showExpense ? months[index].expense : months[index].income;
+            final value = showExpense
+                ? months[index].expense
+                : months[index].income;
             final isSelected = index == months.length - 1;
 
             return BarChartGroupData(
@@ -96,8 +97,8 @@ class MonthlyTrendChart extends StatelessWidget {
               barRods: [
                 BarChartRodData(
                   toY: value,
-                  width: 36,
-                  borderRadius: BorderRadius.circular(4),
+                  width: 32,
+                  borderRadius: BorderRadius.circular(1),
                   color: isSelected
                       ? (showExpense ? AppTheme.error : Colors.black)
                       : (showExpense

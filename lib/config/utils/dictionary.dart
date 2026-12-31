@@ -37,7 +37,7 @@ class Dictionary {
   static const String profile = 'Profile';
   static const String settings = 'Settings';
   static const String transactions = 'Transactions';
-  static const String categories = 'Manage Categories';
+  static const String manageCategories = 'Manage Categories';
   static const String wallets = 'Wallets';
   static const String debts = 'Debts & Loans';
   static const String debtLogs = 'Debt Logs';
@@ -50,9 +50,9 @@ class Dictionary {
   static const String analyticsTrends = 'Analytics & Trends';
   static const String totalBalance = 'Total Balance';
   static const String totalMain = 'Total Main Wallet';
-  static const String totalIncome = 'Total Income';
-  static const String totalExpense = 'Total Expense';
   static const String totalSavings = 'Total Savings';
+  static const String moneyIn = 'Money In';
+  static const String moneyOut = 'Money Out';
   static const String expenseChart = 'Expenses by Category';
   static const String savingsChart = 'Savings Wallets';
 
@@ -80,15 +80,26 @@ class Dictionary {
   static const String noLimit = 'No limit set';
   static const String limitExceeded = 'Over budget limit!';
   static const String overBudget = 'Over budget';
-  static const String breakdown = 'Breakdown';
+  static const String notSetBudget = 'No limit set. Click it to set budget limit.';
+
+  // Summary
+  static const String analysis = 'Analysis';
   static const String trends = 'Trends';
-  static const String moneyOut = 'Money Out';
-  static const String moneyIn = 'Money In';
   static const String budgetUsed = 'Budget used';
-  static const String ringkasan = 'Summary';
+  static const String hintPrevMonth = 'Previous Month';
+  static const String hintNextMonth = 'Next Month';
+  static const String expenseBreakdown = 'Expense Breakdown';
+  static const String incomeBreakdown = 'Income Breakdown';
   static const String reportTransactionCount = 'Transaction Count';
   static const String totalSavingsInRange = 'Total Savings in Period (Net)';
   static const String totalBalanceReport = 'Total Balance';
+  static const String expenses = 'Expenses';
+  static const String increase = 'Increased';
+  static const String decrease = 'Decreased';
+  static const String category = 'Category';
+  static const String categories = 'Categories';
+  static const String shareAmount = 'Share / Amount';
+  static const String monthTrends = '3-Month Trend';
 
   // Report
   static const String reportTitle = 'Financial Report';
@@ -233,6 +244,7 @@ class Dictionary {
   static const String loadingBtn = 'Loading...';
   static const String cancelBtn = 'Cancel';
   static const String confirmBtn = 'Confirm';
+  static const String detailBtn = 'Detail';
   static const String saveBtn = 'Save';
   static const String createBtn = 'Create';
   static const String editBtn = 'Edit';
@@ -264,6 +276,7 @@ class Dictionary {
   static const String deleteCategoryBtn = 'Delete Category';
   static const String deleteWalletBtn = 'Delete Wallet';
   static const String deleteDebtsBtn = 'Delete Debts';
+  static const String setBudgetBtn = 'Set Budget';
 
   // Dialog
   static const String logoutDialog = 'Are you sure you want to logout?';

@@ -73,6 +73,11 @@ class AppTheme {
         letterSpacing: 2.0,
         color: textColor,
       ),
+      labelMedium: GoogleFonts.archivoBlack(
+        fontSize: 12,
+        letterSpacing: 2.0,
+        color: textColor,
+      ),
     );
   }
 
@@ -116,7 +121,6 @@ class AppTheme {
     cardTheme: const CardThemeData(
       color: white,
       elevation: 0,
-      margin: EdgeInsets.all(10),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.zero,
         side: BorderSide(color: black, width: 3),
@@ -181,7 +185,7 @@ class AppTheme {
           );
         }),
         padding: WidgetStateProperty.all(
-          const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+          const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
         ),
         textStyle: WidgetStateProperty.all(
           GoogleFonts.archivoBlack(fontSize: 14, letterSpacing: 2.0),

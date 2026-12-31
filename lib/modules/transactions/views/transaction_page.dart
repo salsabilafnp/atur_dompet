@@ -4,6 +4,7 @@ import 'package:atur_dompet/config/utils/dictionary.dart';
 import 'package:atur_dompet/config/utils/enum.dart';
 import 'package:atur_dompet/config/utils/format_helper.dart';
 import 'package:atur_dompet/config/utils/route.dart';
+import 'package:atur_dompet/core/components/app_bottom_sheet.dart';
 import 'package:atur_dompet/core/components/custom_appbar.dart';
 import 'package:atur_dompet/core/models/transaction.dart';
 import 'package:atur_dompet/modules/transactions/controllers/transaction_controller.dart';
@@ -32,7 +33,7 @@ class TransactionsPage extends GetView<TransactionController> {
         children: [
           // 1. SEARCH BAR & FILTERS
           Padding(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.all(12),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -90,7 +91,7 @@ class TransactionsPage extends GetView<TransactionController> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 15),
+                const SizedBox(height: 10),
 
                 // Filter Buttons
                 Obx(
@@ -145,17 +146,14 @@ class TransactionsPage extends GetView<TransactionController> {
                       )
                     : ListView.builder(
                         physics: const AlwaysScrollableScrollPhysics(),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 15,
-                          vertical: 10,
-                        ),
+                        padding: const EdgeInsets.all(10),
                         itemCount: groups.keys.length,
                         itemBuilder: (context, index) {
                           final dateKey = groups.keys.elementAt(index);
                           final trxs = groups[dateKey]!;
 
                           return Padding(
-                            padding: const EdgeInsets.only(bottom: 20),
+                            padding: const EdgeInsets.only(bottom: 15),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
@@ -324,161 +322,145 @@ class TransactionsPage extends GetView<TransactionController> {
 
   // Filter Button
   void _showFilterPopup(BuildContext context) {
-    Get.bottomSheet(
-      Container(
-        padding: const EdgeInsets.all(20),
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-        ),
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                Dictionary.filter,
-                style: Theme.of(context).textTheme.headlineMedium,
-              ),
-              const SizedBox(height: 20),
-
-              // DATE
-              Text(
-                Dictionary.filterByDate,
-                style: Theme.of(
-                  context,
-                ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 10),
-              Obx(
-                () => Wrap(
-                  spacing: 10,
-                  runSpacing: 10,
-                  children: [
-                    _buildChipFilter(
-                      Dictionary.today,
-                      controller.selectedDateFilter.value == FilterRange.today,
-                      () => controller.setDateFilter(FilterRange.today),
-                    ),
-                    _buildChipFilter(
-                      Dictionary.sevenDays,
-                      controller.selectedDateFilter.value ==
-                          FilterRange.thisWeek,
-                      () => controller.setDateFilter(FilterRange.thisWeek),
-                    ),
-                    _buildChipFilter(
-                      Dictionary.thisMonth,
-                      controller.selectedDateFilter.value ==
-                          FilterRange.thisMonth,
-                      () => controller.setDateFilter(FilterRange.thisMonth),
-                    ),
-                    _buildChipFilter(
-                      Dictionary.allTime,
-                      controller.selectedDateFilter.value ==
-                          FilterRange.allTime,
-                      () => controller.setDateFilter(FilterRange.allTime),
-                    ),
-                    _buildChipFilter(
-                      Dictionary.customDate,
-                      controller.selectedDateFilter.value == FilterRange.custom,
-                      () async {
-                        final DateTimeRange? picked = await showDateRangePicker(
-                          context: context,
-                          firstDate: DateTime(2000),
-                          lastDate: DateTime(2100),
-                          builder: (context, child) {
-                            return Theme(
-                              data: Theme.of(context).copyWith(
-                                colorScheme: const ColorScheme.light(
-                                  primary: Colors.black,
-                                  onPrimary: Colors.white,
-                                  onSurface: Colors.black,
-                                ),
-                              ),
-                              child: child!,
-                            );
-                          },
-                        );
-
-                        if (picked != null) {
-                          controller.setCustomDateRange(
-                            picked.start,
-                            picked.end,
-                          );
-                        }
-                      },
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 20),
-
-              // CATEGORY
-              Text(
-                Dictionary.filterByCategory,
-                style: Theme.of(
-                  context,
-                ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 10),
-              Obx(() {
-                final categories = controller.allCategories;
-
-                return Wrap(
-                  spacing: 10,
-                  runSpacing: 10,
-                  children: [
-                    // All Categories
-                    _buildChipFilter(
-                      Dictionary.all,
-                      controller.selectedCategoryFilter.value.isEmpty,
-                      () => controller.setCategoryFilter(''),
-                      borderColor: Colors.black,
-                    ),
-
-                    // Render daftar kategori yang tersedia
-                    ...categories.map((cat) {
-                      Color customBorderColor;
-                      final type = cat.type.toLowerCase();
-
-                      if (type == 'expense') {
-                        customBorderColor = Colors.red;
-                      } else if (type == 'income') {
-                        customBorderColor = Colors.green;
-                      } else if (type == 'transfer') {
-                        customBorderColor = Colors.blue;
-                      } else {
-                        customBorderColor = Colors.black;
-                      }
-
-                      return _buildChipFilter(
-                        cat.name.capitalizeFirst ?? cat.name,
-                        controller.selectedCategoryFilter.value == cat.id,
-                        () => controller.setCategoryFilter(cat.id),
-                        borderColor: customBorderColor,
-                      );
-                    }),
-                  ],
-                );
-              }),
-              const SizedBox(height: 20),
-
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.black,
-                  ),
-                  onPressed: () => Get.back(),
-                  child: const Text(
-                    Dictionary.applyFilter,
-                    style: TextStyle(color: Colors.white),
-                  ),
-                ),
-              ),
-            ],
+    AppBottomSheet.show(
+      context: context,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            Dictionary.filter,
+            style: Theme.of(context).textTheme.headlineMedium,
           ),
-        ),
+          const SizedBox(height: 20),
+
+          // DATE
+          Text(
+            Dictionary.filterByDate,
+            style: Theme.of(
+              context,
+            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 10),
+          Obx(
+            () => Wrap(
+              spacing: 10,
+              runSpacing: 10,
+              children: [
+                _buildChipFilter(
+                  Dictionary.today,
+                  controller.selectedDateFilter.value == FilterRange.today,
+                  () => controller.setDateFilter(FilterRange.today),
+                ),
+                _buildChipFilter(
+                  Dictionary.sevenDays,
+                  controller.selectedDateFilter.value == FilterRange.thisWeek,
+                  () => controller.setDateFilter(FilterRange.thisWeek),
+                ),
+                _buildChipFilter(
+                  Dictionary.thisMonth,
+                  controller.selectedDateFilter.value == FilterRange.thisMonth,
+                  () => controller.setDateFilter(FilterRange.thisMonth),
+                ),
+                _buildChipFilter(
+                  Dictionary.allTime,
+                  controller.selectedDateFilter.value == FilterRange.allTime,
+                  () => controller.setDateFilter(FilterRange.allTime),
+                ),
+                _buildChipFilter(
+                  Dictionary.customDate,
+                  controller.selectedDateFilter.value == FilterRange.custom,
+                  () async {
+                    final DateTimeRange? picked = await showDateRangePicker(
+                      context: context,
+                      firstDate: DateTime(2000),
+                      lastDate: DateTime(2100),
+                      builder: (context, child) {
+                        return Theme(
+                          data: Theme.of(context).copyWith(
+                            colorScheme: const ColorScheme.light(
+                              primary: Colors.black,
+                              onPrimary: Colors.white,
+                              onSurface: Colors.black,
+                            ),
+                          ),
+                          child: child!,
+                        );
+                      },
+                    );
+
+                    if (picked != null) {
+                      controller.setCustomDateRange(picked.start, picked.end);
+                    }
+                  },
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 20),
+
+          // CATEGORY
+          Text(
+            Dictionary.filterByCategory,
+            style: Theme.of(
+              context,
+            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 10),
+          Obx(() {
+            final categories = controller.allCategories;
+
+            return Wrap(
+              spacing: 10,
+              runSpacing: 10,
+              children: [
+                // All Categories
+                _buildChipFilter(
+                  Dictionary.all,
+                  controller.selectedCategoryFilter.value.isEmpty,
+                  () => controller.setCategoryFilter(''),
+                  borderColor: Colors.black,
+                ),
+
+                // Render daftar kategori yang tersedia
+                ...categories.map((cat) {
+                  Color customBorderColor;
+                  final type = cat.type.toLowerCase();
+
+                  if (type == 'expense') {
+                    customBorderColor = Colors.red;
+                  } else if (type == 'income') {
+                    customBorderColor = Colors.green;
+                  } else if (type == 'transfer') {
+                    customBorderColor = Colors.blue;
+                  } else {
+                    customBorderColor = Colors.black;
+                  }
+
+                  return _buildChipFilter(
+                    cat.name.capitalizeFirst ?? cat.name,
+                    controller.selectedCategoryFilter.value == cat.id,
+                    () => controller.setCategoryFilter(cat.id),
+                    borderColor: customBorderColor,
+                  );
+                }),
+              ],
+            );
+          }),
+          const SizedBox(height: 20),
+
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton(
+              style: ElevatedButton.styleFrom(backgroundColor: Colors.black),
+              onPressed: () => Get.back(),
+              child: const Text(
+                Dictionary.applyFilter,
+                style: TextStyle(color: Colors.white),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

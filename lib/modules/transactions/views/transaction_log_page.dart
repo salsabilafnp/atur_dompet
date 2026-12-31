@@ -54,7 +54,7 @@ class TransactionLogPage extends StatelessWidget {
           onRefresh: controller.fetchLogs,
           child: ListView.builder(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.all(15),
+            padding: const EdgeInsets.all(12),
             itemCount: controller.logs.length,
             itemBuilder: (context, index) {
               final log = controller.logs[index];

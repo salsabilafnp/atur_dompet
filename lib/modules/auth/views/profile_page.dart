@@ -40,7 +40,7 @@ class ProfilePage extends GetView<AuthController> {
 
                 return Card(
                   child: Padding(
-                    padding: const EdgeInsets.all(15),
+                    padding: const EdgeInsets.all(12),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -91,7 +91,7 @@ class ProfilePage extends GetView<AuthController> {
               // Card Auth Settings
               Card(
                 child: Padding(
-                  padding: const EdgeInsets.all(15),
+                  padding: const EdgeInsets.all(12),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [

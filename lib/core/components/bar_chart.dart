@@ -81,7 +81,6 @@ class BarChartDistribution extends StatelessWidget {
             }).toList(),
           ),
         ),
-
         const SizedBox(height: 10),
 
         // Legend

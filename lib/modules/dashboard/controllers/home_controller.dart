@@ -1,4 +1,5 @@
 import 'package:atur_dompet/config/utils/category_helper.dart';
+import 'package:atur_dompet/config/utils/dictionary.dart';
 import 'package:atur_dompet/config/utils/enum.dart';
 import 'package:atur_dompet/config/utils/format_helper.dart';
 import 'package:atur_dompet/core/models/category_transaction.dart';
@@ -91,9 +92,13 @@ class HomeController extends GetxController {
         ? monthExpense(previousMonth)
         : monthIncome(previousMonth);
     final difference = current - previous;
-    final label = moneyOutSelected.value ? 'Pengeluaran' : 'Pemasukan';
-    final direction = difference >= 0 ? 'naik' : 'turun';
-    return '$label $direction ${FormatHelper.currencyFormatter.format(difference.abs())} dibanding bulan sebelumnya';
+    final label = moneyOutSelected.value
+        ? Dictionary.expenses
+        : Dictionary.income;
+    final direction = difference >= 0
+        ? Dictionary.increase
+        : Dictionary.decrease;
+    return '$label $direction ${FormatHelper.currencyFormatter.format(difference.abs())} compared to previous month';
   }
 
   // Filter
@@ -204,6 +209,7 @@ class HomeController extends GetxController {
             percentage: ((amount / totalIncome) * 100).round(),
             amount: amount,
             segmentColor: CategoryHelper.hexToColor(category.color),
+            icon: category.icon, // <-- Tambahkan ini
           );
         }).toList()..sort((a, b) => b.percentage.compareTo(a.percentage));
     return items;
@@ -238,7 +244,6 @@ class HomeController extends GetxController {
     for (var category in categories) {
       final amount = categoryTotals[category.id] ?? 0;
 
-      // Only for amount > 0
       if (amount > 0) {
         final percentage = ((amount / totalExpenseAmount) * 100).round();
 
@@ -248,6 +253,7 @@ class HomeController extends GetxController {
             percentage: percentage,
             amount: amount,
             segmentColor: CategoryHelper.hexToColor(category.color),
+            icon: category.icon,
           ),
         );
       }

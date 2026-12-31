@@ -5,6 +5,7 @@ import 'package:atur_dompet/config/utils/enum.dart';
 import 'package:atur_dompet/config/utils/format_helper.dart';
 import 'package:atur_dompet/core/components/custom_appbar.dart';
 import 'package:atur_dompet/core/components/custom_notification.dart';
+import 'package:atur_dompet/core/components/section_tab.dart';
 import 'package:atur_dompet/core/models/debt.dart';
 import 'package:atur_dompet/modules/debts/controllers/debt_controller.dart';
 import 'package:atur_dompet/modules/debts/views/debt_detail_page.dart';
@@ -14,7 +15,6 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 
-/// Halaman Debts & Loans (Hutang & Piutang).
 /// - Tab "Hutang" (DebtType.borrow): uang yang KITA pinjam dari orang lain.
 /// - Tab "Piutang" (DebtType.lend): uang yang KITA pinjamkan ke orang lain.
 class DebtsPage extends StatefulWidget {
@@ -34,6 +34,9 @@ class _DebtsPageState extends State<DebtsPage>
   void initState() {
     super.initState();
     _tabController = TabController(length: 2, vsync: this);
+    _tabController.addListener(() {
+      if (mounted) setState(() {});
+    });
     _controller.fetchAllDebts();
   }
 
@@ -53,22 +56,31 @@ class _DebtsPageState extends State<DebtsPage>
       appBar: CustomAppBar.standard(title: Dictionary.debts),
       body: Column(
         children: [
-          Container(
-            margin: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
-            decoration: BoxDecoration(
-              border: Border.all(color: Colors.black, width: 2),
-            ),
-            child: TabBar(
-              controller: _tabController,
-              onTap: (_) => setState(() {}),
-              indicator: const BoxDecoration(color: Colors.black),
-              labelColor: Colors.white,
-              unselectedLabelColor: Colors.black,
-              labelStyle: const TextStyle(fontWeight: FontWeight.bold),
-              tabs: [
-                Tab(text: Dictionary.borrow.toUpperCase()),
-                Tab(text: Dictionary.lend.toUpperCase()),
-              ],
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
+            child: AnimatedBuilder(
+              animation: _tabController.animation!,
+              builder: (context, _) {
+                final activeIndex = _tabController.animation!.value.round();
+                return SectionTab<int>(
+                  selectedValue: activeIndex,
+                  onChanged: (index) {
+                    _tabController.animateTo(index);
+                  },
+                  items: [
+                    SectionTabItem(
+                      value: 0,
+                      label: Dictionary.borrow,
+                      icon: Icons.call_made,
+                    ),
+                    SectionTabItem(
+                      value: 1,
+                      label: Dictionary.lend,
+                      icon: Icons.call_received,
+                    ),
+                  ],
+                );
+              },
             ),
           ),
           Expanded(

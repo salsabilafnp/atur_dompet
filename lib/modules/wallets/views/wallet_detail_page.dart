@@ -13,8 +13,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 
-/// Detail 1 dompet: ringkasan saldo + daftar transaksi yang memakai dompet
-/// ini saja (baik sebagai sumber dana maupun tujuan transfer).
 class WalletDetailPage extends StatelessWidget {
   final Wallet wallet;
 
@@ -53,7 +51,7 @@ class WalletDetailPage extends StatelessWidget {
           onRefresh: trxC.fetchTransactions,
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.all(15),
+            padding: const EdgeInsets.all(12),
             children: [
               // Summary card
               Container(

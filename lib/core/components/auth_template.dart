@@ -45,7 +45,7 @@ class AuthTemplate extends StatelessWidget {
             }
 
             return SingleChildScrollView(
-              padding: const EdgeInsets.all(20),
+              padding: const EdgeInsets.all(12),
               child: Center(
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 480),
@@ -57,7 +57,7 @@ class AuthTemplate extends StatelessWidget {
                       header,
                       Container(
                         margin: const EdgeInsets.only(top: 10),
-                        padding: const EdgeInsets.all(15),
+                        padding: const EdgeInsets.all(12),
                         child: child,
                       ),
                     ],

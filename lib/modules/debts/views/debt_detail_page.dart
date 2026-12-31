@@ -80,7 +80,7 @@ class _DebtDetailPageState extends State<DebtDetailPage> {
             ],
           ),
           body: SingleChildScrollView(
-            padding: const EdgeInsets.all(15),
+            padding: const EdgeInsets.all(12),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
