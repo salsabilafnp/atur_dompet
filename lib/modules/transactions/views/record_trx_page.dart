@@ -3,6 +3,7 @@ import 'package:atur_dompet/config/utils/currency_input_formatter.dart';
 import 'package:atur_dompet/config/utils/dictionary.dart';
 import 'package:atur_dompet/config/utils/enum.dart';
 import 'package:atur_dompet/core/components/custom_appbar.dart';
+import 'package:atur_dompet/core/components/section_tab.dart';
 import 'package:atur_dompet/core/models/transaction.dart';
 import 'package:atur_dompet/modules/transactions/controllers/transaction_controller.dart';
 import 'package:flutter/material.dart';
@@ -15,8 +16,19 @@ class RecordTransactionPage extends StatelessWidget {
 
   RecordTransactionPage({super.key}) {
     // Get arguments
-    final Transaction? trx = Get.arguments;
-    controller.initForm(trx: trx);
+    final trx = Get.arguments;
+
+    if (trx is Transaction) {
+      controller.initForm(trx: trx);
+    } else if (trx is Map<String, dynamic>) {
+      controller.initForm(
+        initialType: trx['type'] as String?,
+        initialWalletId: trx['walletId'] as String?,
+        initialDestinationWalletId: trx['destinationWalletId'] as String?,
+      );
+    } else {
+      controller.initForm();
+    }
   }
 
   @override
@@ -42,14 +54,14 @@ class RecordTransactionPage extends StatelessWidget {
         children: [
           Expanded(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.all(15),
+              padding: const EdgeInsets.all(12),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // Amount Section
                   _buildSectionTitle(Dictionary.amount),
                   _buildAmountInput(),
-                  const SizedBox(height: 15),
+                  const SizedBox(height: 12),
 
                   // Title Section
                   _buildSectionTitle(Dictionary.title),
@@ -60,11 +72,11 @@ class RecordTransactionPage extends StatelessWidget {
                       border: InputBorder.none,
                     ),
                   ),
-                  const SizedBox(height: 15),
+                  const SizedBox(height: 12),
 
                   // Type Toggle Section (Expense, Income, Transfer)
                   _buildTypeToggle(),
-                  const SizedBox(height: 15),
+                  const SizedBox(height: 12),
 
                   // Conditional Sections based on Type
                   Obx(() {
@@ -74,11 +86,11 @@ class RecordTransactionPage extends StatelessWidget {
                       return _buildExpenseIncomeSection();
                     }
                   }),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 12),
 
                   // Date Section
                   _buildDatePicker(context),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 12),
 
                   // Notes Section
                   _buildSectionTitle(Dictionary.notes),
@@ -97,19 +109,29 @@ class RecordTransactionPage extends StatelessWidget {
 
           // Submit Button
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 15),
             child: SizedBox(
-              width: .infinity,
-              child: ElevatedButton(
-                onPressed: controller.submitTransaction,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.black,
-                  padding: const EdgeInsets.symmetric(vertical: 15),
-                ),
-                child: Text(
-                  controller.isEditMode.value
-                      ? Dictionary.updateBtn.toUpperCase()
-                      : Dictionary.saveBtn.toUpperCase(),
+              width: double.infinity,
+              child: Obx(
+                () => ElevatedButton(
+                  onPressed: controller.isLoading.value
+                      ? null
+                      : controller.submitTransaction,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.black,
+                    disabledBackgroundColor: Colors.black54,
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                  ),
+                  child: controller.isLoading.value
+                      ? const Text(
+                          Dictionary.loadingBtn,
+                          style: TextStyle(color: Colors.white),
+                        )
+                      : Text(
+                          controller.isEditMode.value
+                              ? Dictionary.updateBtn.toUpperCase()
+                              : Dictionary.saveBtn.toUpperCase(),
+                        ),
                 ),
               ),
             ),
@@ -170,58 +192,27 @@ class RecordTransactionPage extends StatelessWidget {
 
   // TOGGLE TYPE TRX (Expense, Income, Transfer)
   Widget _buildTypeToggle() {
-    return Obx(() {
-      return Row(
-        children: [
-          _toggleBtn(
-            Dictionary.expense,
-            controller.formType.value == TransactionType.expense,
-            () {
-              controller.formType.value = TransactionType.expense;
-              controller.selectedCategoryId.value = '';
-            },
+    return Obx(
+      () => SectionTab<String>(
+        selectedValue: controller.formType.value,
+        onChanged: (value) {
+          controller.formType.value = value;
+          controller.selectedCategoryId.value = '';
+        },
+        items: [
+          SectionTabItem(
+            value: TransactionType.expense,
+            label: Dictionary.expense,
           ),
-          _toggleBtn(
-            Dictionary.income,
-            controller.formType.value == TransactionType.income,
-            () {
-              controller.formType.value = TransactionType.income;
-              controller.selectedCategoryId.value = '';
-            },
+          SectionTabItem(
+            value: TransactionType.income,
+            label: Dictionary.income,
           ),
-          _toggleBtn(
-            Dictionary.transfer,
-            controller.formType.value == TransactionType.transfer,
-            () {
-              controller.formType.value = TransactionType.transfer;
-              controller.selectedCategoryId.value = '';
-            },
+          SectionTabItem(
+            value: TransactionType.transfer,
+            label: Dictionary.transfer,
           ),
         ],
-      );
-    });
-  }
-
-  // Helper: Toggle Button Widget
-  Widget _toggleBtn(String title, bool isSelected, VoidCallback onTap) {
-    return Expanded(
-      child: InkWell(
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 10),
-          decoration: BoxDecoration(
-            color: isSelected ? Colors.black : Colors.white,
-            border: Border.all(color: Colors.black, width: 2),
-          ),
-          child: Center(
-            child: Text(
-              title.toUpperCase(),
-              style: Get.textTheme.headlineSmall?.copyWith(
-                color: isSelected ? Colors.white : Colors.black,
-              ),
-            ),
-          ),
-        ),
       ),
     );
   }
@@ -250,7 +241,7 @@ class RecordTransactionPage extends StatelessWidget {
       children: [
         _buildSectionTitle(Dictionary.sourceWallet),
         _buildWalletDropdown(isSource: true),
-        const SizedBox(height: 15),
+        const SizedBox(height: 12),
 
         Container(
           padding: const EdgeInsets.all(5),
@@ -262,11 +253,11 @@ class RecordTransactionPage extends StatelessWidget {
             child: Icon(Icons.arrow_downward, size: 25, color: Colors.white),
           ),
         ),
-        const SizedBox(height: 15),
+        const SizedBox(height: 12),
 
         _buildSectionTitle(Dictionary.destinationWallet),
         _buildWalletDropdown(isSource: false),
-        const SizedBox(height: 15),
+        const SizedBox(height: 12),
 
         _buildSectionTitle(Dictionary.selectCategory),
         _buildCategoryGrid(),

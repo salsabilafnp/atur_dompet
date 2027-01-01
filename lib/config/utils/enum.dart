@@ -7,13 +7,6 @@ class TransactionType {
   static const String income = 'income';
   static const String expense = 'expense';
   static const String transfer = 'transfer';
-  static const String loan = 'loan';
-  static const String debt = 'debt';
-}
-
-class DebtType {
-  static const String borrow = 'borrow';
-  static const String lend = 'lend';
 }
 
 class FilterRange {

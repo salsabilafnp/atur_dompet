@@ -14,244 +14,233 @@ class ProfilePage extends GetView<AuthController> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: CustomAppBar.standard(title: Dictionary.profile),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          child: Column(
-            children: [
-              // Card Profile
-              Obx(() {
-                if (controller.isLoading.value &&
-                    controller.userProfile.value == null) {
-                  return const Center(
-                    child: CircularProgressIndicator(color: Colors.black),
-                  );
-                }
-
-                // Data Profile
-                final profile = controller.userProfile.value;
-                final user = controller.currentUser.value;
-
-                // Default fallback string jika data null
-                final nickname =
-                    profile?.nickname.toUpperCase() ?? 'UNKNOWN USER';
-                final email =
-                    user?.email?.toUpperCase() ?? 'NO EMAIL AVAILABLE';
-                final role = profile?.role.toUpperCase() ?? 'USER';
-
-                return Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(15),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Container(
-                          padding: EdgeInsets.all(5),
-                          decoration: BoxDecoration(
-                            border: Border.all(color: Colors.black, width: 2),
-                            color: Colors.grey[300],
-                          ),
-                          child: Icon(Icons.person, size: 30),
-                        ),
-                        const SizedBox(width: 15),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                children: [
-                                  Flexible(
-                                    child: Text(
-                                      nickname,
-                                      style: Get.textTheme.displaySmall,
-                                      overflow: TextOverflow.ellipsis,
-                                      maxLines: 2,
-                                    ),
-                                  ),
-                                  SizedBox(width: 10),
-                                  Flexible(
-                                    child: Text(
-                                      "[ $role ]",
-                                      style: Get.textTheme.bodySmall,
-                                      overflow: TextOverflow.ellipsis,
-                                      maxLines: 2,
-                                    ),
-                                  ),
-                                ],
-                              ),
-
-                              Text(email),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          children: [
+            // Card Profile
+            Obx(() {
+              if (controller.isLoading.value &&
+                  controller.userProfile.value == null) {
+                return const Center(
+                  child: CircularProgressIndicator(color: Colors.black),
                 );
-              }),
-              // Card Auth Settings
-              Card(
+              }
+
+              // Data Profile
+              final profile = controller.userProfile.value;
+              final user = controller.currentUser.value;
+
+              // Default fallback string jika data null
+              final nickname =
+                  profile?.nickname.toUpperCase() ?? 'UNKNOWN USER';
+              final email = user?.email?.toUpperCase() ?? 'NO EMAIL AVAILABLE';
+              final role = profile?.role.toUpperCase() ?? 'USER';
+
+              return Card(
                 child: Padding(
-                  padding: const EdgeInsets.all(15),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                  padding: const EdgeInsets.all(10),
+                  child: Row(
                     children: [
-                      Row(
-                        children: [
-                          Icon(Icons.lock, size: 25),
-                          const SizedBox(width: 10),
-                          Text(
-                            Dictionary.accountSecurity.toUpperCase(),
-                            style: Get.textTheme.headlineMedium,
-                          ),
-                        ],
+                      Container(
+                        padding: EdgeInsets.all(5),
+                        decoration: BoxDecoration(
+                          border: Border.all(color: Colors.black, width: 2),
+                          color: Colors.grey[300],
+                        ),
+                        child: Icon(Icons.person, size: 25),
                       ),
-                      Divider(thickness: 3),
-                      // Update Profile
-                      TextButton.icon(
-                        label: Text(
-                          Dictionary.updateProfileBtn.toUpperCase(),
-                          style: Theme.of(context).textTheme.labelLarge,
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Flexible(
+                                  child: Text(
+                                    nickname,
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.displaySmall,
+                                    overflow: TextOverflow.ellipsis,
+                                    maxLines: 2,
+                                  ),
+                                ),
+                                SizedBox(width: 10),
+                                Flexible(
+                                  child: Text(
+                                    "[ $role ]",
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.bodySmall,
+                                    overflow: TextOverflow.ellipsis,
+                                    maxLines: 2,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            Text(email),
+                          ],
                         ),
-                        icon: Icon(Icons.edit),
-                        iconAlignment: IconAlignment.end,
-                        onPressed: () => _showUpdateProfileDialog(context),
-                      ),
-                      Divider(thickness: 1, height: 5),
-
-                      // Update Password
-                      TextButton.icon(
-                        label: Text(
-                          Dictionary.updatePasswordBtn.toUpperCase(),
-                          style: Theme.of(context).textTheme.labelLarge,
-                        ),
-                        icon: Icon(Icons.lock_reset_outlined),
-                        iconAlignment: IconAlignment.end,
-                        onPressed: () => _showUpdatePasswordDialog(context),
-                      ),
-                      Divider(thickness: 1, height: 5),
-
-                      // Delete Account
-                      TextButton.icon(
-                        label: Text(
-                          Dictionary.deleteAccountBtn.toUpperCase(),
-                          style: Theme.of(
-                            context,
-                          ).textTheme.labelLarge!.copyWith(color: Colors.red),
-                        ),
-                        icon: Icon(Icons.person_remove),
-                        iconAlignment: IconAlignment.end,
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: Colors.red,
-                        ),
-                        onPressed: () {
-                          controller.deleteAccount();
-                        },
                       ),
                     ],
                   ),
                 ),
-              ),
+              );
+            }),
+            SizedBox(height: 12),
 
-              // About App
-              SizedBox(height: 20),
-              Container(
-                margin: const EdgeInsets.symmetric(horizontal: 15),
-                child: SizedBox(
-                  width: .infinity,
-                  child: ElevatedButton.icon(
-                    label: Text(Dictionary.aboutAppBtn),
-                    icon: Icon(Icons.info_outline),
-                    iconAlignment: IconAlignment.end,
-                    onPressed: () {
-                      showAboutDialog(
-                        context: Get.context!,
-                        applicationName: Dictionary.appTitle,
-                        applicationVersion: '1.0.0', // version
-                        applicationIcon: Image.asset(
-                          'assets/images/logo-aturdompet.png',
-                          width: 50,
-                          height: 50,
-                          errorBuilder: (_, __, ___) => const Icon(
-                            Icons.account_balance_wallet,
-                            size: 50,
-                          ),
+            // Card Auth Settings
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(Icons.lock, size: 20),
+                        const SizedBox(width: 5),
+                        Text(
+                          Dictionary.accountSecurity.toUpperCase(),
+                          style: Theme.of(context).textTheme.headlineLarge,
                         ),
+                      ],
+                    ),
+                    Divider(height: 12, thickness: 2),
+
+                    // Update Profile
+                    TextButton.icon(
+                      label: Text(Dictionary.updateProfileBtn.toUpperCase()),
+                      icon: Icon(Icons.edit),
+                      iconAlignment: IconAlignment.end,
+                      onPressed: () => _showUpdateProfileDialog(context),
+                    ),
+                    Divider(thickness: 1, height: 5),
+
+                    // Update Password
+                    TextButton.icon(
+                      label: Text(Dictionary.updatePasswordBtn.toUpperCase()),
+                      icon: Icon(Icons.lock_reset_outlined),
+                      iconAlignment: IconAlignment.end,
+                      onPressed: () => _showUpdatePasswordDialog(context),
+                    ),
+                    Divider(thickness: 1, height: 5),
+
+                    // Delete Account
+                    TextButton.icon(
+                      label: Text(
+                        Dictionary.deleteAccountBtn.toUpperCase(),
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.error,
+                        ),
+                      ),
+                      icon: Icon(Icons.person_remove),
+                      iconAlignment: IconAlignment.end,
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: Theme.of(context).colorScheme.error,
+                      ),
+                      onPressed: () {
+                        controller.deleteAccount();
+                      },
+                    ),
+                  ],
+                ),
+              ),
+            ),
+
+            // About App
+            SizedBox(height: 12),
+            SizedBox(
+              width: .infinity,
+              child: ElevatedButton.icon(
+                label: Text(Dictionary.aboutAppBtn),
+                icon: Icon(Icons.info_outline),
+                iconAlignment: IconAlignment.end,
+                onPressed: () {
+                  showAboutDialog(
+                    context: Get.context!,
+                    applicationName: Dictionary.appTitle,
+                    applicationVersion: '1.0.0', // version
+                    applicationIcon: Image.asset(
+                      'assets/images/logo-aturdompet.png',
+                      width: 50,
+                      height: 50,
+                      errorBuilder: (_, _, _) =>
+                          const Icon(Icons.account_balance_wallet, size: 50),
+                    ),
+                    children: [
+                      // App Description
+                      const Text(Dictionary.appDescription),
+                      const Divider(thickness: 1),
+                      // Contact Developer
+                      Row(
                         children: [
-                          // App Description
-                          const Text(Dictionary.appDescription),
-                          const Divider(thickness: 1),
-                          // Contact Developer
-                          Row(
-                            children: [
-                              Text(Dictionary.developedBy),
-                              SizedBox(width: 10),
-                              Text(
-                                Dictionary.developerName,
-                                style: TextStyle(fontWeight: FontWeight.bold),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 5),
-                          Row(
-                            children: [
-                              const SizedBox(width: 5),
-                              Expanded(
-                                child: TextButton.icon(
-                                  label: const Text(Dictionary.linkedIn),
-                                  icon: const Icon(Icons.link),
-                                  iconAlignment: IconAlignment.end,
-                                  onPressed: () {
-                                    launchUrl(
-                                      Uri.parse(RouteNames.linkedinUrl),
-                                      mode: LaunchMode.externalApplication,
-                                    );
-                                  },
-                                ),
-                              ),
-                              Expanded(
-                                child: TextButton.icon(
-                                  label: const Text(Dictionary.contactEmail),
-                                  icon: const Icon(Icons.mail_outline),
-                                  iconAlignment: IconAlignment.end,
-                                  onPressed: () {
-                                    launchUrl(
-                                      Uri.parse(RouteNames.emailUrl),
-                                      mode: LaunchMode.externalApplication,
-                                    );
-                                  },
-                                ),
-                              ),
-                            ],
+                          Text(Dictionary.developedBy),
+                          SizedBox(width: 10),
+                          Text(
+                            Dictionary.developerName,
+                            style: TextStyle(fontWeight: FontWeight.bold),
                           ),
                         ],
-                      );
-                    },
-                  ),
-                ),
+                      ),
+                      const SizedBox(height: 5),
+                      Row(
+                        children: [
+                          const SizedBox(width: 5),
+                          Expanded(
+                            child: TextButton.icon(
+                              label: const Text(Dictionary.linkedIn),
+                              icon: const Icon(Icons.link),
+                              iconAlignment: IconAlignment.end,
+                              onPressed: () {
+                                launchUrl(
+                                  Uri.parse(RouteNames.linkedinUrl),
+                                  mode: LaunchMode.externalApplication,
+                                );
+                              },
+                            ),
+                          ),
+                          Expanded(
+                            child: TextButton.icon(
+                              label: const Text(Dictionary.contactEmail),
+                              icon: const Icon(Icons.mail_outline),
+                              iconAlignment: IconAlignment.end,
+                              onPressed: () {
+                                launchUrl(
+                                  Uri.parse(RouteNames.emailUrl),
+                                  mode: LaunchMode.externalApplication,
+                                );
+                              },
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  );
+                },
               ),
+            ),
 
-              // Logout Button
-              SizedBox(height: 20),
-              Container(
-                margin: const EdgeInsets.symmetric(horizontal: 15),
-                child: SizedBox(
-                  width: .infinity,
-                  child: ElevatedButton.icon(
-                    label: Text(Dictionary.logoutBtn),
-                    icon: Icon(Icons.logout),
-                    iconAlignment: IconAlignment.end,
-                    onPressed: () {
-                      controller.logout();
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.red,
-                      foregroundColor: Colors.white,
-                    ),
-                  ),
+            // Logout Button
+            SizedBox(height: 12),
+            SizedBox(
+              width: .infinity,
+              child: ElevatedButton.icon(
+                label: Text(Dictionary.logoutBtn),
+                icon: Icon(Icons.logout),
+                iconAlignment: IconAlignment.end,
+                onPressed: () {
+                  controller.logout();
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Theme.of(context).colorScheme.error,
+                  foregroundColor: Theme.of(context).colorScheme.onPrimary,
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -315,10 +304,14 @@ class ProfilePage extends GetView<AuthController> {
                         );
                       },
                 child: controller.isLoading.value
-                    ? const CircularProgressIndicator(color: Colors.white)
+                    ? CircularProgressIndicator(
+                        color: Theme.of(context).colorScheme.onPrimary,
+                      )
                     : Text(
                         Dictionary.updateBtn,
-                        style: TextStyle(color: Colors.white),
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.onPrimary,
+                        ),
                       ),
               ),
             ),
@@ -396,10 +389,14 @@ class ProfilePage extends GetView<AuthController> {
                     ? null
                     : controller.updatePassword,
                 child: controller.isLoading.value
-                    ? const CircularProgressIndicator(color: Colors.white)
-                    : const Text(
+                    ? CircularProgressIndicator(
+                        color: Theme.of(context).colorScheme.onPrimary,
+                      )
+                    : Text(
                         Dictionary.updatePasswordBtn,
-                        style: TextStyle(color: Colors.white),
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.onPrimary,
+                        ),
                       ),
               ),
             ),

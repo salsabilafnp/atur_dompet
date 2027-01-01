@@ -49,8 +49,8 @@ destination_wallet:wallets!transactions_destination_wallet_id_fkey (*)
         'type': type,
         'amount': amount,
         'note': note,
-        'title': title,
-        'transaction_date': date.toIso8601String(),
+        'title': title ?? '',
+        'transaction_date': _dateOnly(date),
       });
     } catch (e) {
       throw Exception('Gagal mencatat transaksi: $e');
@@ -70,20 +70,22 @@ destination_wallet:wallets!transactions_destination_wallet_id_fkey (*)
     required DateTime date,
   }) async {
     try {
-      await _supabase
-          .from('transactions')
-          .update({
-            'wallet_id': walletId,
-            'destination_wallet_id': destinationWalletId,
-            'category_id': categoryId,
-            'type': type,
-            'amount': amount,
-            'note': note,
-            'title': title,
-            'transaction_date': date.toIso8601String(),
-            'updated_at': DateTime.now().toIso8601String(),
-          })
-          .eq('id', transactionId);
+      await _supabase.rpc(
+        'update_transaction_with_log',
+        params: {
+          'p_transaction_id': transactionId,
+          'p_wallet_id': walletId,
+          'p_destination_wallet_id': destinationWalletId,
+          'p_category_id': categoryId,
+          'p_type': type,
+          'p_amount': amount,
+          'p_note': note,
+          'p_title': title ?? '',
+          'p_transaction_date': _dateOnly(date),
+        },
+      );
+    } on PostgrestException catch (e) {
+      throw Exception(e.message);
     } catch (e) {
       throw Exception('Gagal memperbarui transaksi: $e');
     }
@@ -92,9 +94,19 @@ destination_wallet:wallets!transactions_destination_wallet_id_fkey (*)
   // Delete Transaction (TRX-06)
   Future<void> deleteTransaction(String transactionId) async {
     try {
-      await _supabase.from('transactions').delete().eq('id', transactionId);
+      await _supabase.rpc(
+        'delete_transaction_with_log',
+        params: {'p_transaction_id': transactionId},
+      );
+    } on PostgrestException catch (e) {
+      throw Exception(e.message);
     } catch (e) {
       throw Exception('Gagal menghapus transaksi: $e');
     }
   }
+
+  String _dateOnly(DateTime date) =>
+      '${date.year.toString().padLeft(4, '0')}-'
+      '${date.month.toString().padLeft(2, '0')}-'
+      '${date.day.toString().padLeft(2, '0')}';
 }

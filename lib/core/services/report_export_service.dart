@@ -44,8 +44,8 @@ class ReportExportService {
           ),
           pw.SizedBox(height: 12),
           pw.Text(
-            '${Dictionary.totalIncome}: Rp ${_numberFormat.format(totals.income)}    '
-            '${Dictionary.totalExpense}: Rp ${_numberFormat.format(totals.expense)}    '
+            '${Dictionary.income}: Rp ${_numberFormat.format(totals.income)}    '
+            '${Dictionary.expense}: Rp ${_numberFormat.format(totals.expense)}    '
             '${Dictionary.totalSavings}: Rp ${_numberFormat.format(totals.savings)}    '
             '${Dictionary.totalBalance}: Rp ${_numberFormat.format(totals.income - totals.expense)}',
             style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
@@ -59,7 +59,7 @@ class ReportExportService {
                 Dictionary.trxDate,
                 Dictionary.transactionType,
                 Dictionary.title,
-                Dictionary.category,
+                Dictionary.categories,
                 Dictionary.notes,
                 Dictionary.amount,
               ],
@@ -119,9 +119,9 @@ class ReportExportService {
       ),
     ]);
     sheet.appendRow([
-      TextCellValue(Dictionary.totalIncome),
+      TextCellValue(Dictionary.income),
       DoubleCellValue(totals.income),
-      TextCellValue(Dictionary.totalExpense),
+      TextCellValue(Dictionary.expense),
       DoubleCellValue(totals.expense),
       TextCellValue(Dictionary.totalSavings),
       DoubleCellValue(totals.savings),
@@ -219,10 +219,6 @@ class ReportExportService {
         return 'Pengeluaran';
       case TransactionType.transfer:
         return 'Transfer';
-      case TransactionType.debt:
-        return 'Utang';
-      case TransactionType.loan:
-        return 'Piutang';
       default:
         return type;
     }

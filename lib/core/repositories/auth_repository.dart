@@ -81,7 +81,10 @@ class AuthRepository {
 
   // reset password (AUTH-03)
   Future<void> resetPassword(String email) async {
-    await _client.auth.resetPasswordForEmail(email);
+    await _client.auth.resetPasswordForEmail(
+      email,
+      redirectTo: 'aturdompet://reset-password',
+    );
   }
 
   // delete account

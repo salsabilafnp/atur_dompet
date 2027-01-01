@@ -25,7 +25,7 @@ class AppTheme {
     return TextTheme(
       // Headlines - Archivo Black
       displayLarge: GoogleFonts.archivoBlack(
-        fontSize: 48,
+        fontSize: 36,
         height: 1.0,
         color: textColor,
       ),
@@ -39,8 +39,14 @@ class AppTheme {
         height: 1.1,
         color: textColor,
       ),
-      headlineMedium: GoogleFonts.workSans(
+      headlineLarge: GoogleFonts.workSans(
         fontSize: 24,
+        fontWeight: FontWeight.w600,
+        height: 1.2,
+        color: textColor,
+      ),
+      headlineMedium: GoogleFonts.workSans(
+        fontSize: 21,
         fontWeight: FontWeight.w600,
         height: 1.2,
         color: textColor,
@@ -73,6 +79,16 @@ class AppTheme {
         letterSpacing: 2.0,
         color: textColor,
       ),
+      labelMedium: GoogleFonts.archivoBlack(
+        fontSize: 12,
+        letterSpacing: 2.0,
+        color: textColor,
+      ),
+      labelSmall: GoogleFonts.archivoBlack(
+        fontSize: 11,
+        letterSpacing: 2.0,
+        color: textColor,
+      ),
     );
   }
 
@@ -101,24 +117,25 @@ class AppTheme {
     colorScheme: const ColorScheme.light(
       primary: black,
       onPrimary: white,
-      secondary: black,
+      secondary: info,
       onSecondary: white,
       surface: surfaceBase,
       onSurface: black,
       error: error,
       onError: white,
+      tertiary: success,
+      onTertiary: white,
     ),
 
     // Typography
     textTheme: _buildTextTheme(black),
 
-    // Card Theme (Default: 3px border, 0 radius, 0 elevation)
+    // Card Theme
     cardTheme: const CardThemeData(
       color: white,
       elevation: 0,
-      margin: EdgeInsets.all(16), // sp-3
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.zero, // NO ROUNDED CORNERS
+        borderRadius: BorderRadius.zero,
         side: BorderSide(color: black, width: 3),
       ),
     ),
@@ -128,7 +145,7 @@ class AppTheme {
       filled: true,
       fillColor: surfaceSunken,
       contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      hintStyle: monoTextStyle(color: black.withOpacity(0.5)),
+      hintStyle: monoTextStyle(color: Colors.black54),
       labelStyle: GoogleFonts.archivoBlack(fontSize: 14, color: black),
       helperStyle: GoogleFonts.workSans(fontSize: 12, color: black),
       errorStyle: GoogleFonts.workSans(fontSize: 12, color: error),
@@ -181,7 +198,7 @@ class AppTheme {
           );
         }),
         padding: WidgetStateProperty.all(
-          const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+          const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
         ),
         textStyle: WidgetStateProperty.all(
           GoogleFonts.archivoBlack(fontSize: 14, letterSpacing: 2.0),
@@ -207,14 +224,12 @@ class AppTheme {
           }
           return black;
         }),
+        side: WidgetStateProperty.all(BorderSide(color: black, width: 3)),
         shape: WidgetStateProperty.all(
-          const RoundedRectangleBorder(
-            borderRadius: BorderRadius.zero,
-            side: BorderSide(color: black, width: 3),
-          ),
+          const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
         ),
         padding: WidgetStateProperty.all(
-          const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+          const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         ),
         textStyle: WidgetStateProperty.all(
           GoogleFonts.archivoBlack(fontSize: 14, letterSpacing: 2.0),
@@ -231,10 +246,10 @@ class AppTheme {
           return black;
         }),
         textStyle: WidgetStateProperty.all(
-          GoogleFonts.workSans(
+          GoogleFonts.archivoBlack(
             fontSize: 14,
+            letterSpacing: 2.0,
             fontWeight: FontWeight.bold,
-            decoration: TextDecoration.underline,
           ),
         ),
       ),

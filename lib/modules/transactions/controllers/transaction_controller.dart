@@ -23,6 +23,7 @@ class TransactionController extends GetxController {
   var isLoading = false.obs;
   // Filter State
   var searchQuery = ''.obs;
+  final TextEditingController searchTextController = TextEditingController();
   var selectedFilter = Dictionary.all.obs;
   var selectedCategoryFilter = ''.obs;
   var selectedDateFilter = FilterRange.allTime.obs;
@@ -53,6 +54,8 @@ class TransactionController extends GetxController {
   void onClose() {
     amountController.dispose();
     noteController.dispose();
+    titleController.dispose();
+    searchTextController.dispose();
     super.onClose();
   }
 
@@ -75,7 +78,7 @@ class TransactionController extends GetxController {
     ];
   }
 
-  List<CategoryTransaction> get availableCategories {
+  RxList<CategoryTransaction> get availableCategories {
     if (formType.value == TransactionType.transfer) {
       return _categoryC.transferCategories;
     } else if (formType.value == TransactionType.expense) {
@@ -103,6 +106,14 @@ class TransactionController extends GetxController {
     }
   }
 
+  // Getter Wallet Name
+  String getWalletName(String? walletId) {
+    if (walletId == null || walletId.isEmpty) return '';
+    final allWallets = [..._walletC.mainWallets, ..._walletC.savingsWallets];
+    final wallet = allWallets.firstWhereOrNull((w) => w.id == walletId);
+    return wallet?.name ?? '';
+  }
+
   // Get Transactions (TRX-04)
   Future<void> fetchTransactions() async {
     isLoading.value = true;
@@ -119,6 +130,11 @@ class TransactionController extends GetxController {
 
   // Setter Search Query
   void setSearchQuery(String query) => searchQuery.value = query;
+
+  void clearSearchQuery() {
+    searchTextController.clear();
+    searchQuery.value = '';
+  }
 
   // Setter Selected Filter
   void setSelectedFilter(String filter) {
@@ -249,7 +265,12 @@ class TransactionController extends GetxController {
   }
 
   // INIT FORM
-  void initForm({Transaction? trx}) {
+  void initForm({
+    Transaction? trx,
+    String? initialType,
+    String? initialWalletId,
+    String? initialDestinationWalletId,
+  }) {
     if (trx != null) {
       isEditMode.value = true;
       editingTransactionId.value = trx.id;
@@ -264,12 +285,12 @@ class TransactionController extends GetxController {
     } else {
       isEditMode.value = false;
       editingTransactionId.value = '';
-      formType.value = TransactionType.expense;
+      formType.value = initialType ?? TransactionType.expense;
       amountController.clear();
       noteController.clear();
       titleController.clear();
-      selectedWalletId.value = '';
-      selectedDestinationWalletId.value = '';
+      selectedWalletId.value = initialWalletId ?? '';
+      selectedDestinationWalletId.value = initialDestinationWalletId ?? '';
       selectedCategoryId.value = '';
       selectedDate.value = DateTime.now();
     }
@@ -396,7 +417,7 @@ class TransactionController extends GetxController {
         date: date,
       );
 
-      _walletC.fetchWallets();
+      await _walletC.fetchWallets();
       await fetchTransactions();
       Get.back();
 
@@ -417,7 +438,7 @@ class TransactionController extends GetxController {
     try {
       await _repository.deleteTransaction(transactionId);
 
-      _walletC.fetchWallets();
+      await _walletC.fetchWallets();
       await fetchTransactions();
       Get.back();
 
