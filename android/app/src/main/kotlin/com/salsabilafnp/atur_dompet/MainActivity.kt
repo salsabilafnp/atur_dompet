@@ -1,4 +1,4 @@
-package com.example.atur_dompet
+package AturDompet
 
 import io.flutter.embedding.android.FlutterActivity
 
