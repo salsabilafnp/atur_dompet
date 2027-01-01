@@ -171,20 +171,33 @@ class WalletHeroCard extends StatelessWidget {
             ),
           ],
 
-          // Transfer Button
+          // Transfer / Top Up Button
           const SizedBox(height: 8),
           SizedBox(
             width: double.infinity,
             child: OutlinedButton.icon(
-              onPressed: () => Get.toNamed(
-                RouteNames.addTransaction,
-                arguments: {
-                  'type': TransactionType.transfer,
-                  'walletId': wallet.id,
-                },
+              onPressed: () {
+                final isSavings = wallet.type == 'savings';
+                Get.toNamed(
+                  RouteNames.addTransaction,
+                  arguments: {
+                    'type': TransactionType.transfer,
+                    if (isSavings)
+                      'destinationWalletId': wallet.id
+                    else
+                      'walletId': wallet.id,
+                  },
+                );
+              },
+              icon: Icon(
+                wallet.type == 'savings' ? Icons.add : Icons.swap_horiz,
+                size: 18,
               ),
-              icon: const Icon(Icons.swap_horiz, size: 18),
-              label: Text(Dictionary.transfer.toUpperCase()),
+              label: Text(
+                wallet.type == 'savings'
+                    ? Dictionary.topUp.toUpperCase()
+                    : Dictionary.transfer.toUpperCase(),
+              ),
             ),
           ),
         ],

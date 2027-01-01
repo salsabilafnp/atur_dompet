@@ -269,6 +269,7 @@ class TransactionController extends GetxController {
     Transaction? trx,
     String? initialType,
     String? initialWalletId,
+    String? initialDestinationWalletId,
   }) {
     if (trx != null) {
       isEditMode.value = true;
@@ -288,8 +289,8 @@ class TransactionController extends GetxController {
       amountController.clear();
       noteController.clear();
       titleController.clear();
-      selectedWalletId.value = '';
       selectedWalletId.value = initialWalletId ?? '';
+      selectedDestinationWalletId.value = initialDestinationWalletId ?? '';
       selectedCategoryId.value = '';
       selectedDate.value = DateTime.now();
     }

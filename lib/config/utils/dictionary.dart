@@ -130,6 +130,7 @@ class Dictionary {
   static const String main = 'Main';
   static const String savings = 'Savings';
   static const String transfer = 'Transfer';
+  static const String topUp = 'Top Up';
   static const String debt = 'Debt';
   static const String borrow = 'Borrow';
   static const String loan = 'Loan';
@@ -183,6 +184,9 @@ class Dictionary {
   static const String goalProgress = 'Goal Progress';
   static const String tfIn = 'Transfer In';
   static const String tfOut = 'Transfer Out';
+  static const String availableLiquidity =
+      'Available liquidity across main accounts';
+  static const String allocatedFunds = 'Allocated funds in savings accounts';
   // Debts
   static const String addDebts = 'Add Debts';
   static const String editDebts = 'Edit Debts';

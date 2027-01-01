@@ -94,15 +94,18 @@ class _WalletsPageState extends State<WalletsPage>
                         _buildWalletTab(
                           context,
                           wallets: controller.mainWallets,
-                          summaryLabel: 'TOTAL MAIN BALANCE',
-                          summaryDesc:
-                              'Available liquidity across main accounts',
+                          summaryLabel: Dictionary.totalMain,
+                          summaryDesc: Dictionary.availableLiquidity,
+                          actionLabel: Dictionary.transfer,
+                          actionIcon: Icons.swap_horiz,
                         ),
                         _buildWalletTab(
                           context,
                           wallets: controller.savingsWallets,
-                          summaryLabel: 'TOTAL SAVINGS',
-                          summaryDesc: 'Allocated funds in savings accounts',
+                          summaryLabel: Dictionary.totalSavings,
+                          summaryDesc: Dictionary.allocatedFunds,
+                          actionLabel: Dictionary.topUp,
+                          actionIcon: Icons.add,
                         ),
                       ],
                     ),
@@ -138,6 +141,8 @@ class _WalletsPageState extends State<WalletsPage>
     required List<Wallet> wallets,
     required String summaryLabel,
     required String summaryDesc,
+    required String actionLabel,
+    required IconData actionIcon,
   }) {
     final totalBalance = wallets.fold<double>(
       0.0,
@@ -157,12 +162,14 @@ class _WalletsPageState extends State<WalletsPage>
             description: summaryDesc,
             totalBalance: totalBalance,
             activeCount: wallets.length,
-            onTransferTap: () => Get.toNamed(
+            onBtnTap: () => Get.toNamed(
               RouteNames.addTransaction,
               arguments: {'type': TransactionType.transfer},
             ),
+            actionLabel: actionLabel,
+            actionIcon: actionIcon,
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
 
           // Wallet List / Grid
           if (wallets.isEmpty)

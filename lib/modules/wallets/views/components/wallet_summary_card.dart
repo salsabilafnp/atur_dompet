@@ -8,7 +8,9 @@ class WalletSummaryCard extends StatelessWidget {
   final String description;
   final double totalBalance;
   final int activeCount;
-  final VoidCallback onTransferTap;
+  final VoidCallback onBtnTap;
+  final String? actionLabel;
+  final IconData? actionIcon;
 
   const WalletSummaryCard({
     super.key,
@@ -16,7 +18,9 @@ class WalletSummaryCard extends StatelessWidget {
     required this.description,
     required this.totalBalance,
     required this.activeCount,
-    required this.onTransferTap,
+    required this.onBtnTap,
+    this.actionLabel,
+    this.actionIcon,
   });
 
   @override
@@ -85,11 +89,11 @@ class WalletSummaryCard extends StatelessWidget {
             ],
           );
 
-          // Transfer Button
-          final transferBtn = OutlinedButton.icon(
-            onPressed: onTransferTap,
-            icon: const Icon(Icons.swap_horiz, size: 18),
-            label: Text(Dictionary.transfer.toUpperCase()),
+          // Transfer/Top Up Button
+          final actionBtn = OutlinedButton.icon(
+            onPressed: onBtnTap,
+            icon: Icon(actionIcon ?? Icons.swap_horiz, size: 18),
+            label: Text((actionLabel ?? Dictionary.transfer).toUpperCase()),
           );
 
           if (isWide) {
@@ -97,14 +101,14 @@ class WalletSummaryCard extends StatelessWidget {
               children: [
                 Expanded(child: infoSection),
                 const SizedBox(width: 12),
-                transferBtn,
+                actionBtn,
               ],
             );
           }
 
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [infoSection, const SizedBox(height: 12), transferBtn],
+            children: [infoSection, const SizedBox(height: 12), actionBtn],
           );
         },
       ),

@@ -24,6 +24,7 @@ class RecordTransactionPage extends StatelessWidget {
       controller.initForm(
         initialType: trx['type'] as String?,
         initialWalletId: trx['walletId'] as String?,
+        initialDestinationWalletId: trx['destinationWalletId'] as String?,
       );
     } else {
       controller.initForm();
