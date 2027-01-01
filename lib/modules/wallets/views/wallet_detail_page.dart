@@ -1,14 +1,12 @@
-import 'package:atur_dompet/config/theme/app_theme.dart';
-import 'package:atur_dompet/config/utils/category_helper.dart';
 import 'package:atur_dompet/config/utils/dictionary.dart';
-import 'package:atur_dompet/config/utils/enum.dart';
-import 'package:atur_dompet/config/utils/format_helper.dart';
-import 'package:atur_dompet/config/utils/route.dart';
 import 'package:atur_dompet/core/components/custom_appbar.dart';
+import 'package:atur_dompet/core/components/transaction_row.dart';
 import 'package:atur_dompet/core/models/transaction.dart';
 import 'package:atur_dompet/core/models/wallet.dart';
 import 'package:atur_dompet/modules/transactions/controllers/transaction_controller.dart';
 import 'package:atur_dompet/modules/wallets/controllers/wallet_controller.dart';
+import 'package:atur_dompet/modules/wallets/views/components/wallet_form_sheet.dart';
+import 'package:atur_dompet/modules/wallets/views/components/wallet_hero_card.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
@@ -24,16 +22,22 @@ class WalletDetailPage extends StatelessWidget {
     final walletC = Get.find<WalletController>();
 
     return Scaffold(
-      appBar: CustomAppBar.standard(title: wallet.name),
+      appBar: CustomAppBar.standard(
+        title: wallet.name,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.delete_outline, color: Colors.red),
+            tooltip: Dictionary.deleteBtn,
+            onPressed: () => WalletFormSheet.confirmDelete(
+              controller: walletC,
+              wallet: wallet,
+              onAfterDelete: () => Get.back(),
+            ),
+          ),
+        ],
+      ),
       body: Obx(() {
-        // Ambil data wallet terbaru (saldo bisa berubah setelah transaksi)
-        final allWallets = [...walletC.mainWallets, ...walletC.savingsWallets];
-        final currentWallet = allWallets.firstWhere(
-          (w) => w.id == wallet.id,
-          orElse: () => wallet,
-        );
-
-        // Transaksi yang memakai dompet ini: sebagai sumber ATAU tujuan transfer
+        // Wallet Source Trx
         final walletTransactions =
             trxC.allTransactions
                 .where(
@@ -54,71 +58,17 @@ class WalletDetailPage extends StatelessWidget {
             padding: const EdgeInsets.all(12),
             children: [
               // Summary card
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(18),
-                decoration: BoxDecoration(
-                  color: Colors.black,
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(10),
-                      decoration: BoxDecoration(
-                        color: CategoryHelper.hexToColor(currentWallet.color),
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(
-                        Icons.account_balance_wallet,
-                        color: Colors.white,
-                        size: 24,
-                      ),
-                    ),
-                    const SizedBox(width: 15),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            currentWallet.type == 'main'
-                                ? Dictionary.main.toUpperCase()
-                                : Dictionary.savings.toUpperCase(),
-                            style: const TextStyle(
-                              color: Colors.white70,
-                              fontSize: 11,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            FormatHelper.currencyFormatter.format(
-                              currentWallet.balance,
-                            ),
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 22,
-                              fontWeight: FontWeight.w900,
-                            ),
-                          ),
-                          if ((currentWallet.pos ?? 0) > 0) ...[
-                            const SizedBox(height: 4),
-                            Text(
-                              'Limit: ${FormatHelper.currencyFormatter.format(currentWallet.pos ?? 0)}',
-                              style: const TextStyle(
-                                color: Colors.white54,
-                                fontSize: 11,
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-                  ],
+              WalletHeroCard(
+                wallet: wallet,
+                onEdit: () => WalletFormSheet.show(
+                  context,
+                  controller: walletC,
+                  wallet: wallet,
                 ),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 16),
 
+              // Transactions list
               Text(
                 Dictionary.transactions.toUpperCase(),
                 style: Theme.of(context).textTheme.displaySmall,
@@ -126,6 +76,7 @@ class WalletDetailPage extends StatelessWidget {
               const SizedBox(height: 10),
 
               if (trxC.isLoading.value && walletTransactions.isEmpty)
+                // Loading indicator
                 const Padding(
                   padding: EdgeInsets.symmetric(vertical: 30),
                   child: Center(
@@ -133,17 +84,20 @@ class WalletDetailPage extends StatelessWidget {
                   ),
                 )
               else if (groups.isEmpty)
+                // No transactions
                 const Padding(
                   padding: EdgeInsets.symmetric(vertical: 30),
                   child: Center(child: Text(Dictionary.noTransaction)),
                 )
               else
+                // List of grouped transactions
                 ...groups.entries.map((entry) {
                   return Padding(
-                    padding: const EdgeInsets.only(bottom: 20),
+                    padding: const EdgeInsets.only(bottom: 12),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        // Date header
                         Container(
                           decoration: const BoxDecoration(
                             border: Border(
@@ -157,15 +111,20 @@ class WalletDetailPage extends StatelessWidget {
                             style: Theme.of(context).textTheme.headlineSmall,
                           ),
                         ),
+
+                        // Transactions list
                         Container(
                           decoration: BoxDecoration(
                             color: Colors.white,
                             border: Border.all(color: Colors.black, width: 2),
                           ),
                           child: Column(
-                            children: entry.value
-                                .map((trx) => _buildTransactionItem(trx))
-                                .toList(),
+                            children: entry.value.asMap().entries.map((item) {
+                              return TransactionRow(
+                                trx: item.value,
+                                contextWalletId: wallet.id,
+                              );
+                            }).toList(),
                           ),
                         ),
                       ],
@@ -202,94 +161,5 @@ class WalletDetailPage extends StatelessWidget {
     }
 
     return groups;
-  }
-
-  // Transaction Item (dalam konteks dompet ini). Transfer ditandai arah
-  // masuk/keluar relatif terhadap dompet yang sedang dilihat.
-  Widget _buildTransactionItem(Transaction trx) {
-    final isOutgoing = trx.walletId == wallet.id;
-    final isTransfer = trx.type == TransactionType.transfer;
-
-    bool isExpenseLike;
-    String subtitle;
-
-    if (isTransfer) {
-      isExpenseLike = isOutgoing; // keluar dari dompet ini = merah
-      subtitle = isOutgoing ? 'Transfer Keluar' : 'Transfer Masuk';
-    } else {
-      isExpenseLike = trx.type == TransactionType.expense;
-      subtitle =
-          "${trx.type.toUpperCase()}${trx.categoryName != null && trx.categoryName!.isNotEmpty ? " - ${trx.categoryName!.toUpperCase()}" : ""}";
-    }
-
-    final amountColor = isExpenseLike ? AppTheme.error : AppTheme.success;
-    final amountPrefix = isExpenseLike ? '- ' : '+ ';
-    final title = (trx.title.isNotEmpty)
-        ? trx.title.toUpperCase()
-        : trx.type.toUpperCase();
-
-    return InkWell(
-      onTap: () => Get.toNamed(RouteNames.editTransaction, arguments: trx),
-      onLongPress: () => Get.toNamed(
-        RouteNames.transactionLogs,
-        arguments: {'transactionId': trx.id, 'title': 'Riwayat: ${trx.title}'},
-      ),
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 15),
-        decoration: const BoxDecoration(
-          border: Border(bottom: BorderSide(color: Colors.black, width: 2)),
-        ),
-        child: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(5),
-              decoration: BoxDecoration(
-                color: isTransfer
-                    ? Colors.blueGrey
-                    : CategoryHelper.hexToColor(trx.categoryColor),
-                border: Border.all(color: Colors.black, width: 2),
-              ),
-              child: Icon(
-                isTransfer
-                    ? (isOutgoing ? Icons.call_made : Icons.call_received)
-                    : CategoryHelper.getIconData(trx.categoryIcon),
-                color: Colors.white,
-                size: 20,
-              ),
-            ),
-            const SizedBox(width: 15),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: const TextStyle(fontWeight: FontWeight.bold),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    subtitle,
-                    style: const TextStyle(fontSize: 11, color: Colors.grey),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
-              ),
-            ),
-            Text(
-              '$amountPrefix${FormatHelper.currencyFormatter.format(trx.amount)}',
-              style: TextStyle(
-                color: amountColor,
-                fontWeight: FontWeight.w900,
-                fontFamily: 'monospace',
-                fontSize: 15,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
   }
 }

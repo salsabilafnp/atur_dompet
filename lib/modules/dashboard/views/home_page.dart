@@ -3,7 +3,7 @@ import 'package:atur_dompet/config/utils/dictionary.dart';
 import 'package:atur_dompet/config/utils/enum.dart';
 import 'package:atur_dompet/config/utils/format_helper.dart';
 import 'package:atur_dompet/config/utils/route.dart';
-import 'package:atur_dompet/core/components/bar_chart.dart';
+import 'package:atur_dompet/core/components/chart/bar_chart.dart';
 import 'package:atur_dompet/core/components/custom_appbar.dart';
 import 'package:atur_dompet/core/models/category_transaction.dart';
 import 'package:atur_dompet/modules/dashboard/controllers/home_controller.dart';
@@ -86,7 +86,7 @@ class HomePage extends GetView<HomeController> {
                               children: [
                                 Icon(
                                   Icons.account_balance_wallet,
-                                  color: AppTheme.success,
+                                  color: Theme.of(context).colorScheme.tertiary,
                                   size: 20,
                                 ),
                                 const SizedBox(width: 5),
@@ -232,7 +232,7 @@ class HomePage extends GetView<HomeController> {
     );
   }
 
-  /// Card Monthly Budget bergaya RAWBLOCK, clickable ke halaman Budget Setting.
+  /// Monthly Budget.
   Widget _buildMonthlyBudgetCard(
     BuildContext context, {
     required double spent,
@@ -243,7 +243,11 @@ class HomePage extends GetView<HomeController> {
     final double ratio = hasBudget ? (spent / budget) : 0.0;
     final int percent = (ratio * 100).round();
     final bool isWarning = ratio >= 0.85;
-    final Color barColor = isWarning ? AppTheme.error : Colors.black;
+    final Color barColor = isWarning
+        ? Theme.of(context).colorScheme.error
+        : Colors.black;
+    final isNegative = spent < 0;
+    final isOverlimit = isNegative || (hasBudget && spent > budget);
 
     return InkWell(
       onTap: () => Get.toNamed(RouteNames.budgetSetting),
@@ -266,23 +270,46 @@ class HomePage extends GetView<HomeController> {
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-                Row(
-                  children: [
-                    Text(Dictionary.detailBtn),
-                    const SizedBox(width: 4),
-                    const Icon(Icons.arrow_forward, size: 16),
-                  ],
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  decoration: BoxDecoration(
+                    border: Border.all(color: Colors.black, width: 2),
+                  ),
+                  child: Row(
+                    children: [
+                      Text(Dictionary.detailBtn),
+                      const SizedBox(width: 4),
+                      const Icon(Icons.arrow_forward, size: 16),
+                    ],
+                  ),
                 ),
               ],
             ),
             const SizedBox(height: 10),
 
             // Total Spent / Overall Budget
-            Text(
-              '${FormatHelper.currencyFormatter.format(spent)} / ${FormatHelper.currencyFormatter.format(budget)}',
-              style: AppTheme.monoTextStyle(
-                fontSize: 21,
-                fontWeight: FontWeight.bold,
+            RichText(
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              text: TextSpan(
+                style: AppTheme.monoTextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                  color: isOverlimit
+                      ? Theme.of(context).colorScheme.error
+                      : Colors.black,
+                ),
+                children: [
+                  TextSpan(text: FormatHelper.currencyFormatter.format(spent)),
+                  TextSpan(
+                    text: ' / ${FormatHelper.currencyFormatter.format(budget)}',
+                    style: AppTheme.monoTextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.normal,
+                      color: Colors.black54,
+                    ),
+                  ),
+                ],
               ),
             ),
             const SizedBox(height: 10),
@@ -345,7 +372,7 @@ class HomePage extends GetView<HomeController> {
                         final bool isCatOver = catSpent > catLimit;
                         final bool isCatNear = catRatio >= 0.9;
                         final Color catBarColor = (isCatOver || isCatNear)
-                            ? AppTheme.error
+                            ? Theme.of(context).colorScheme.error
                             : Colors.black;
 
                         return Padding(
@@ -377,7 +404,7 @@ class HomePage extends GetView<HomeController> {
                                           ? FontWeight.bold
                                           : FontWeight.normal,
                                       color: isCatOver
-                                          ? AppTheme.error
+                                          ? Theme.of(context).colorScheme.error
                                           : Colors.black,
                                     ),
                                   ),
@@ -443,7 +470,9 @@ class CardTrx extends StatelessWidget {
               ),
               Icon(
                 isIncome ? Icons.arrow_downward : Icons.arrow_upward,
-                color: isIncome ? AppTheme.success : AppTheme.error,
+                color: isIncome
+                    ? Theme.of(context).colorScheme.tertiary
+                    : Theme.of(context).colorScheme.error,
                 size: 15,
               ),
             ],
@@ -453,7 +482,9 @@ class CardTrx extends StatelessWidget {
             style: AppTheme.monoTextStyle(
               fontSize: 14,
               fontWeight: FontWeight.bold,
-              color: isIncome ? AppTheme.success : AppTheme.error,
+              color: isIncome
+                  ? Theme.of(context).colorScheme.tertiary
+                  : Theme.of(context).colorScheme.error,
             ),
           ),
         ],

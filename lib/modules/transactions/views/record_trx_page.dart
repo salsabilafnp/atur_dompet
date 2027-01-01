@@ -16,8 +16,18 @@ class RecordTransactionPage extends StatelessWidget {
 
   RecordTransactionPage({super.key}) {
     // Get arguments
-    final Transaction? trx = Get.arguments;
-    controller.initForm(trx: trx);
+    final trx = Get.arguments;
+
+    if (trx is Transaction) {
+      controller.initForm(trx: trx);
+    } else if (trx is Map<String, dynamic>) {
+      controller.initForm(
+        initialType: trx['type'] as String?,
+        initialWalletId: trx['walletId'] as String?,
+      );
+    } else {
+      controller.initForm();
+    }
   }
 
   @override

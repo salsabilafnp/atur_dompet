@@ -5,7 +5,7 @@ import 'package:atur_dompet/config/utils/dictionary.dart';
 import 'package:atur_dompet/config/utils/format_helper.dart';
 import 'package:atur_dompet/config/utils/route.dart';
 import 'package:atur_dompet/core/components/app_bottom_sheet.dart';
-import 'package:atur_dompet/core/components/category_table.dart';
+import 'package:atur_dompet/core/components/chart/category_table.dart';
 import 'package:atur_dompet/core/components/custom_appbar.dart';
 import 'package:atur_dompet/core/components/square_button.dart';
 import 'package:atur_dompet/core/models/category_transaction.dart';

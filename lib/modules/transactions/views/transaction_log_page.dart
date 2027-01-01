@@ -7,12 +7,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 
-/// Halaman Log Transaksi (TRX-LOG).
-/// - transactionId == null -> menampilkan SEMUA riwayat aktivitas (log global).
-/// - transactionId != null -> menampilkan riwayat perubahan 1 transaksi saja.
-///
-/// Setiap entri menampilkan perbandingan nilai LAMA vs nilai BARU, dan
-/// menyediakan tombol "Rollback" untuk mengembalikan transaksi ke nilai lama.
 class TransactionLogPage extends StatelessWidget {
   final String? transactionId;
   final String? title;
@@ -76,9 +70,9 @@ class _LogCard extends StatelessWidget {
   Color get _actionColor {
     switch (log.action) {
       case 'create':
-        return AppTheme.success;
+        return Theme.of(Get.context!).colorScheme.tertiary;
       case 'delete':
-        return AppTheme.error;
+        return Theme.of(Get.context!).colorScheme.error;
       case 'rollback':
         return AppTheme.info;
       default:
@@ -196,7 +190,12 @@ class _LogCard extends StatelessWidget {
   Widget _buildDiff(BuildContext context) {
     final rows = <Widget>[];
 
-    void addRow(String label, dynamic oldVal, dynamic newVal, {bool isAmount = false}) {
+    void addRow(
+      String label,
+      dynamic oldVal,
+      dynamic newVal, {
+      bool isAmount = false,
+    }) {
       if (oldVal == newVal) return;
 
       String fmt(dynamic v) {
@@ -269,6 +268,14 @@ class _LogCard extends StatelessWidget {
 
     addRow('Judul', old?['title'], neu?['title']);
     addRow('Nominal', old?['amount'], neu?['amount'], isAmount: true);
+    addRow('Jenis', old?['type'], neu?['type']);
+    addRow('Dompet sumber', old?['wallet_id'], neu?['wallet_id']);
+    addRow(
+      'Dompet tujuan',
+      old?['destination_wallet_id'],
+      neu?['destination_wallet_id'],
+    );
+    addRow('Kategori', old?['category_id'], neu?['category_id']);
     addRow('Catatan', old?['note'], neu?['note']);
     addRow('Tanggal', old?['transaction_date'], neu?['transaction_date']);
 

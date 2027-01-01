@@ -77,7 +77,6 @@ class Dictionary {
   static const String categoryItem = 'Items';
   static const String categoryLimit = 'Monthly Limit (Optional)';
   static const String categoryLimitHint = 'e.g. 1,000,000';
-  static const String noLimit = 'No limit set';
   static const String limitExceeded = 'Over budget limit!';
   static const String overBudget = 'Over budget';
   static const String notSetBudget =
@@ -177,7 +176,13 @@ class Dictionary {
   static const String walletName = 'Wallet Name';
   static const String walletType = 'Wallet Type';
   static const String initialBalance = 'Initial Balance';
-  static const String posLimit = 'Balance Limit';
+  static const String posLimit = 'Limit';
+  static const String limitUsage = 'Limit Usage';
+  static const String overLimit = 'Over Limit';
+  static const String posTarget = 'Target';
+  static const String goalProgress = 'Goal Progress';
+  static const String tfIn = 'Transfer In';
+  static const String tfOut = 'Transfer Out';
   // Debts
   static const String addDebts = 'Add Debts';
   static const String editDebts = 'Edit Debts';

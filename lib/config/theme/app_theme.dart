@@ -117,12 +117,14 @@ class AppTheme {
     colorScheme: const ColorScheme.light(
       primary: black,
       onPrimary: white,
-      secondary: black,
+      secondary: info,
       onSecondary: white,
       surface: surfaceBase,
       onSurface: black,
       error: error,
       onError: white,
+      tertiary: success,
+      onTertiary: white,
     ),
 
     // Typography
@@ -222,14 +224,12 @@ class AppTheme {
           }
           return black;
         }),
+        side: WidgetStateProperty.all(BorderSide(color: black, width: 3)),
         shape: WidgetStateProperty.all(
-          const RoundedRectangleBorder(
-            borderRadius: BorderRadius.zero,
-            side: BorderSide(color: black, width: 3),
-          ),
+          const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
         ),
         padding: WidgetStateProperty.all(
-          const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+          const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         ),
         textStyle: WidgetStateProperty.all(
           GoogleFonts.archivoBlack(fontSize: 14, letterSpacing: 2.0),

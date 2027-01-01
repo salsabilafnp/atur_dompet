@@ -60,10 +60,7 @@ class TransactionLogRepository {
         'created_by': userId,
       });
     } catch (e) {
-      // Kegagalan mencatat log tidak boleh menggagalkan transaksi utama,
-      // cukup dicatat di console.
-      // ignore: avoid_print
-      print('Gagal mencatat log transaksi: $e');
+      throw Exception('Gagal mencatat log transaksi: $e');
     }
   }
 

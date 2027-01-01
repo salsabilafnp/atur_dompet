@@ -47,5 +47,8 @@ class TransactionLog {
   double? get oldAmount => (oldValue?['amount'] as num?)?.toDouble();
   double? get newAmount => (newValue?['amount'] as num?)?.toDouble();
 
-  bool get canRollback => action != 'rollback' && oldValue != null;
+  bool get canRollback =>
+      (action == 'update' && newValue != null || action == 'delete') &&
+      transactionId != null &&
+      oldValue != null;
 }

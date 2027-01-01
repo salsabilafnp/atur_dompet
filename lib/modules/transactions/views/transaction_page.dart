@@ -1,12 +1,9 @@
-import 'package:atur_dompet/config/theme/app_theme.dart';
-import 'package:atur_dompet/config/utils/category_helper.dart';
 import 'package:atur_dompet/config/utils/dictionary.dart';
 import 'package:atur_dompet/config/utils/enum.dart';
-import 'package:atur_dompet/config/utils/format_helper.dart';
 import 'package:atur_dompet/config/utils/route.dart';
 import 'package:atur_dompet/core/components/app_bottom_sheet.dart';
 import 'package:atur_dompet/core/components/custom_appbar.dart';
-import 'package:atur_dompet/core/models/transaction.dart';
+import 'package:atur_dompet/core/components/transaction_row.dart';
 import 'package:atur_dompet/modules/transactions/controllers/transaction_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -177,8 +174,8 @@ class TransactionsPage extends GetView<TransactionController> {
                                     ),
                                   ),
                                   child: Column(
-                                    children: trxs.map((trx) {
-                                      return _buildTransactionItem(trx);
+                                    children: trxs.asMap().entries.map((entry) {
+                                      return TransactionRow(trx: entry.value);
                                     }).toList(),
                                   ),
                                 ),
@@ -226,104 +223,6 @@ class TransactionsPage extends GetView<TransactionController> {
             color: isSelected ? Colors.white : Colors.black,
             fontWeight: FontWeight.w900,
           ),
-        ),
-      ),
-    );
-  }
-
-  // Transaction Item
-  Widget _buildTransactionItem(Transaction trx) {
-    final isExpense =
-        trx.type == TransactionType.expense ||
-        trx.type == TransactionType.transfer;
-    final amountColor = isExpense ? AppTheme.error : AppTheme.success;
-    final amountPrefix = isExpense ? '- ' : '+ ';
-
-    // Fallback if note is empty
-    final title = (trx.title.isNotEmpty)
-        ? trx.title.toUpperCase()
-        : trx.type.toUpperCase();
-
-    final categoryLabel =
-        (trx.categoryName != null && trx.categoryName!.isNotEmpty)
-        ? trx.categoryName!.toUpperCase()
-        : '';
-    final sourceWalletName = controller
-        .getWalletName(trx.walletId)
-        .toUpperCase();
-    final destWalletName = controller
-        .getWalletName(trx.destinationWalletId)
-        .toUpperCase();
-
-    final walletLabel =
-        (trx.type == TransactionType.transfer && destWalletName.isNotEmpty)
-        ? '$sourceWalletName → $destWalletName'
-        : sourceWalletName;
-
-    final subtitle = [
-      if (categoryLabel.isNotEmpty) categoryLabel,
-      if (walletLabel.isNotEmpty) walletLabel,
-    ].join(' - ');
-
-    return InkWell(
-      onTap: () => Get.toNamed(RouteNames.editTransaction, arguments: trx),
-      // onLongPress: () => Get.toNamed(
-      //   RouteNames.transactionLogs,
-      //   arguments: {'transactionId': trx.id, 'title': 'Riwayat: ${trx.title}'},
-      // ),
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
-        decoration: BoxDecoration(
-          border: Border(bottom: BorderSide(color: Colors.black, width: 2)),
-        ),
-        child: Row(
-          children: [
-            // Icon Box
-            Container(
-              padding: const EdgeInsets.all(5),
-              decoration: BoxDecoration(
-                color: CategoryHelper.hexToColor(trx.categoryColor),
-                border: Border.all(color: Colors.black, width: 2),
-              ),
-              child: Icon(
-                CategoryHelper.getIconData(trx.categoryIcon),
-                color: Colors.white,
-                size: 18,
-              ),
-            ),
-            const SizedBox(width: 12),
-
-            // Texts (Title & Subtitle)
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: Theme.of(Get.context!).textTheme.headlineSmall,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    subtitle,
-                    style: Get.context!.textTheme.bodySmall,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
-              ),
-            ),
-
-            // Amount
-            Text(
-              '$amountPrefix${FormatHelper.currencyFormatter.format(trx.amount)}',
-              style: AppTheme.monoTextStyle(
-                color: amountColor,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ],
         ),
       ),
     );

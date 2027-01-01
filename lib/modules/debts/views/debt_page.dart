@@ -149,7 +149,9 @@ class _DebtsPageState extends State<DebtsPage>
         ? 0.0
         : (1 - (debt.remainingAmount / debt.initialAmount)).clamp(0.0, 1.0);
     final isBorrow = debt.type == DebtType.borrow;
-    final accentColor = isBorrow ? AppTheme.error : AppTheme.success;
+    final accentColor = isBorrow
+        ? Theme.of(context).colorScheme.error
+        : Theme.of(context).colorScheme.tertiary;
     final now = DateTime.now();
     final isOverdue =
         !isPaid &&
@@ -205,7 +207,9 @@ class _DebtsPageState extends State<DebtsPage>
                           'Jatuh tempo: ${DateFormat('dd MMM yyyy').format(debt.dueDate)}',
                           style: TextStyle(
                             fontSize: 11,
-                            color: isOverdue ? AppTheme.error : Colors.grey,
+                            color: isOverdue
+                                ? Theme.of(context).colorScheme.error
+                                : Colors.grey,
                             fontWeight: isOverdue
                                 ? FontWeight.bold
                                 : FontWeight.normal,
@@ -219,7 +223,9 @@ class _DebtsPageState extends State<DebtsPage>
                       horizontal: 8,
                       vertical: 3,
                     ),
-                    color: isPaid ? AppTheme.success : AppTheme.warning,
+                    color: isPaid
+                        ? Theme.of(context).colorScheme.tertiary
+                        : AppTheme.warning,
                     child: Text(
                       isPaid ? 'LUNAS' : 'BELUM LUNAS',
                       style: const TextStyle(

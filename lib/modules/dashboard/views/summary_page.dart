@@ -3,10 +3,10 @@ import 'package:atur_dompet/config/utils/category_helper.dart';
 import 'package:atur_dompet/config/utils/dictionary.dart';
 import 'package:atur_dompet/config/utils/format_helper.dart';
 import 'package:atur_dompet/config/utils/route.dart';
-import 'package:atur_dompet/core/components/category_table.dart';
+import 'package:atur_dompet/core/components/chart/category_table.dart';
 import 'package:atur_dompet/core/components/custom_appbar.dart';
-import 'package:atur_dompet/core/components/monthly_trend_chart.dart';
-import 'package:atur_dompet/core/components/pie_chart_distribution.dart';
+import 'package:atur_dompet/core/components/chart/monthly_trend_chart.dart';
+import 'package:atur_dompet/core/components/chart/pie_chart_distribution.dart';
 import 'package:atur_dompet/modules/dashboard/controllers/home_controller.dart';
 import 'package:atur_dompet/modules/dashboard/views/components/month_navigator.dart';
 import 'package:flutter/material.dart';
@@ -56,7 +56,7 @@ class SummaryPage extends GetView<HomeController> {
                       child: _MoneyCard(
                         label: Dictionary.moneyOut,
                         amount: expense,
-                        color: AppTheme.error,
+                        color: Theme.of(context).colorScheme.error,
                         isSelected: isMoneyOut,
                         onTap: () => controller.setMoneySide(true),
                         isIncome: false,
@@ -67,7 +67,7 @@ class SummaryPage extends GetView<HomeController> {
                       child: _MoneyCard(
                         label: Dictionary.moneyIn,
                         amount: income,
-                        color: AppTheme.success,
+                        color: Theme.of(context).colorScheme.tertiary,
                         isSelected: !isMoneyOut,
                         onTap: () => controller.setMoneySide(false),
                       ),
@@ -191,7 +191,9 @@ class SummaryPage extends GetView<HomeController> {
                         style: AppTheme.monoTextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
-                          color: isOverBudget ? AppTheme.error : Colors.black,
+                          color: isOverBudget
+                              ? Theme.of(context).colorScheme.error
+                              : Colors.black,
                         ),
                       ),
                       Text(
@@ -221,7 +223,9 @@ class SummaryPage extends GetView<HomeController> {
                 child: FractionallySizedBox(
                   widthFactor: ratio.clamp(0.0, 1.0).toDouble(),
                   child: ColoredBox(
-                    color: isOverBudget ? AppTheme.error : Colors.black,
+                    color: isOverBudget
+                        ? Theme.of(context).colorScheme.error
+                        : Colors.black,
                     child: const SizedBox.expand(),
                   ),
                 ),
@@ -248,7 +252,9 @@ class SummaryPage extends GetView<HomeController> {
             width: 40,
             height: 40,
             decoration: BoxDecoration(
-              color: isExpense ? AppTheme.error : AppTheme.success,
+              color: isExpense
+                  ? Theme.of(context).colorScheme.error
+                  : Theme.of(context).colorScheme.tertiary,
               border: Border.all(color: Colors.black, width: 3),
             ),
             child: Icon(

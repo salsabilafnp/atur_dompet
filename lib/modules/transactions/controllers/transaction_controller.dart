@@ -265,7 +265,11 @@ class TransactionController extends GetxController {
   }
 
   // INIT FORM
-  void initForm({Transaction? trx}) {
+  void initForm({
+    Transaction? trx,
+    String? initialType,
+    String? initialWalletId,
+  }) {
     if (trx != null) {
       isEditMode.value = true;
       editingTransactionId.value = trx.id;
@@ -280,12 +284,12 @@ class TransactionController extends GetxController {
     } else {
       isEditMode.value = false;
       editingTransactionId.value = '';
-      formType.value = TransactionType.expense;
+      formType.value = initialType ?? TransactionType.expense;
       amountController.clear();
       noteController.clear();
       titleController.clear();
       selectedWalletId.value = '';
-      selectedDestinationWalletId.value = '';
+      selectedWalletId.value = initialWalletId ?? '';
       selectedCategoryId.value = '';
       selectedDate.value = DateTime.now();
     }
@@ -412,7 +416,7 @@ class TransactionController extends GetxController {
         date: date,
       );
 
-      _walletC.fetchWallets();
+      await _walletC.fetchWallets();
       await fetchTransactions();
       Get.back();
 
@@ -433,7 +437,7 @@ class TransactionController extends GetxController {
     try {
       await _repository.deleteTransaction(transactionId);
 
-      _walletC.fetchWallets();
+      await _walletC.fetchWallets();
       await fetchTransactions();
       Get.back();
 

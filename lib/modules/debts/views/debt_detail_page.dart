@@ -63,7 +63,9 @@ class _DebtDetailPageState extends State<DebtDetailPage> {
         final progress = debt.initialAmount == 0
             ? 0.0
             : (1 - (debt.remainingAmount / debt.initialAmount)).clamp(0.0, 1.0);
-        final accentColor = isBorrow ? AppTheme.error : AppTheme.success;
+        final accentColor = isBorrow
+            ? Theme.of(context).colorScheme.error
+            : Theme.of(context).colorScheme.tertiary;
 
         return Scaffold(
           appBar: CustomAppBar.standard(
@@ -110,7 +112,9 @@ class _DebtDetailPageState extends State<DebtDetailPage> {
                               horizontal: 8,
                               vertical: 3,
                             ),
-                            color: isPaid ? AppTheme.success : AppTheme.warning,
+                            color: isPaid
+                                ? Theme.of(context).colorScheme.tertiary
+                                : AppTheme.warning,
                             child: Text(
                               isPaid ? 'LUNAS' : 'BELUM LUNAS',
                               style: const TextStyle(

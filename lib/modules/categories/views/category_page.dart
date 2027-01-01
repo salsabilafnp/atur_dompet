@@ -191,7 +191,7 @@ class CategoryPage extends GetView<CategoryController> {
     final ratio = (spent / limit).clamp(0.0, 1.0);
     final isOver = spent > limit;
     final barColor = isOver
-        ? AppTheme.error
+        ? Theme.of(Get.context!).colorScheme.error
         : (ratio >= 0.8 ? AppTheme.warning : Colors.black);
 
     return Padding(
@@ -217,16 +217,18 @@ class CategoryPage extends GetView<CategoryController> {
                 '${FormatHelper.currencyFormatter.format(spent)} / ${FormatHelper.currencyFormatter.format(limit)}',
                 style: TextStyle(
                   fontSize: 11,
-                  color: isOver ? AppTheme.error : Colors.grey[700],
+                  color: isOver
+                      ? Theme.of(Get.context!).colorScheme.error
+                      : Colors.grey[700],
                   fontWeight: isOver ? FontWeight.bold : FontWeight.normal,
                 ),
               ),
               if (isOver)
                 Text(
                   Dictionary.limitExceeded,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 10,
-                    color: AppTheme.error,
+                    color: Theme.of(Get.context!).colorScheme.error,
                     fontWeight: FontWeight.bold,
                   ),
                 ),

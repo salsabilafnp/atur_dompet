@@ -1,4 +1,3 @@
-import 'package:atur_dompet/config/theme/app_theme.dart';
 import 'package:atur_dompet/modules/dashboard/controllers/home_controller.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
@@ -77,7 +76,9 @@ class MonthlyTrendChart extends StatelessWidget {
                             ? FontWeight.bold
                             : FontWeight.normal,
                         color: isSelected
-                            ? (showExpense ? AppTheme.error : Colors.black)
+                            ? (showExpense
+                                  ? Theme.of(context).colorScheme.error
+                                  : Colors.black)
                             : Colors.grey,
                       ),
                     ),
@@ -100,9 +101,13 @@ class MonthlyTrendChart extends StatelessWidget {
                   width: 32,
                   borderRadius: BorderRadius.circular(1),
                   color: isSelected
-                      ? (showExpense ? AppTheme.error : Colors.black)
+                      ? (showExpense
+                            ? Theme.of(context).colorScheme.error
+                            : Colors.black)
                       : (showExpense
-                            ? AppTheme.error.withValues(alpha: 0.35)
+                            ? Theme.of(
+                                context,
+                              ).colorScheme.error.withValues(alpha: 0.35)
                             : Colors.black26),
                 ),
               ],
