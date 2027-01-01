@@ -29,7 +29,7 @@ class WalletHeroCard extends StatelessWidget {
         : (hasLimit ? '${(ratio * 100).toStringAsFixed(1)}%' : '0.0%');
     final Color barColor = isOverLimit
         ? Theme.of(context).colorScheme.error
-        : Theme.of(context).colorScheme.tertiary;
+        : CategoryHelper.hexToColor(wallet.color);
 
     return Container(
       width: double.infinity,
