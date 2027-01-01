@@ -152,7 +152,7 @@ class CustomAppBar {
     );
   }
 
-  // TRANSACTIONS, WALLETS, & DEBTS (Center Title)
+  // TRANSACTIONS & WALLETS (Center Title)
   static PreferredSizeWidget standard({
     required String title,
     List<Widget>? actions,

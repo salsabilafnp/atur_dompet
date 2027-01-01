@@ -167,7 +167,7 @@ class ProfilePage extends GetView<AuthController> {
                       'assets/images/logo-aturdompet.png',
                       width: 50,
                       height: 50,
-                      errorBuilder: (_, __, ___) =>
+                      errorBuilder: (_, _, _) =>
                           const Icon(Icons.account_balance_wallet, size: 50),
                     ),
                     children: [

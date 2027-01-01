@@ -1,7 +1,7 @@
 import 'package:atur_dompet/config/utils/dictionary.dart';
 import 'package:atur_dompet/core/components/navbar/navbar_controller.dart';
+import 'package:atur_dompet/modules/auth/views/profile_page.dart';
 import 'package:atur_dompet/modules/dashboard/views/home_page.dart';
-import 'package:atur_dompet/modules/debts/views/debt_page.dart';
 import 'package:atur_dompet/modules/transactions/views/transaction_page.dart';
 import 'package:atur_dompet/modules/wallets/views/wallet_page.dart';
 import 'package:flutter/material.dart';
@@ -27,9 +27,9 @@ class MainScreen extends StatelessWidget {
       label: Text(Dictionary.wallets),
     ),
     NavigationRailDestination(
-      icon: Icon(Icons.monetization_on_outlined),
-      selectedIcon: Icon(Icons.monetization_on),
-      label: Text(Dictionary.debts),
+      icon: Icon(Icons.person_outline),
+      selectedIcon: Icon(Icons.person),
+      label: Text(Dictionary.profile),
     ),
   ];
 
@@ -40,7 +40,7 @@ class MainScreen extends StatelessWidget {
       const HomePage(),
       const TransactionsPage(),
       const WalletsPage(),
-      const DebtsPage(),
+      const ProfilePage(),
     ];
 
     return LayoutBuilder(
@@ -104,9 +104,9 @@ class MainScreen extends StatelessWidget {
                           label: Dictionary.wallets,
                         ),
                         BottomNavigationBarItem(
-                          icon: Icon(Icons.monetization_on_outlined),
-                          activeIcon: Icon(Icons.monetization_on),
-                          label: Dictionary.debts,
+                          icon: Icon(Icons.person_outline),
+                          activeIcon: Icon(Icons.person),
+                          label: Dictionary.profile,
                         ),
                       ],
                     ),

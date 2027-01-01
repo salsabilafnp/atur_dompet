@@ -219,10 +219,6 @@ class ReportExportService {
         return 'Pengeluaran';
       case TransactionType.transfer:
         return 'Transfer';
-      case TransactionType.debt:
-        return 'Utang';
-      case TransactionType.loan:
-        return 'Piutang';
       default:
         return type;
     }

@@ -39,8 +39,6 @@ class Dictionary {
   static const String transactions = 'Transactions';
   static const String manageCategories = 'Manage Categories';
   static const String wallets = 'Wallets';
-  static const String debts = 'Debts & Loans';
-  static const String debtLogs = 'Debt Logs';
   static const String accountSecurity = 'Account Security';
   static const String setReminder = 'Reminder';
   static const String aboutBtn = 'About App';
@@ -131,11 +129,6 @@ class Dictionary {
   static const String savings = 'Savings';
   static const String transfer = 'Transfer';
   static const String topUp = 'Top Up';
-  static const String debt = 'Debt';
-  static const String borrow = 'Borrow';
-  static const String loan = 'Loan';
-  static const String lend = 'Lend';
-  static const String repayment = 'Repayment';
   // Record Trx
   static const String addTransaction = 'Add Transaction';
   static const String editTransaction = 'Edit Transaction';
@@ -187,21 +180,11 @@ class Dictionary {
   static const String availableLiquidity =
       'Available liquidity across main accounts';
   static const String allocatedFunds = 'Allocated funds in savings accounts';
-  // Debts
-  static const String addDebts = 'Add Debts';
-  static const String editDebts = 'Edit Debts';
-  static const String debtsDetail = 'Debts Detail';
-  static const String deleteDebts = 'Delete Debts';
-  // Debt Logs
-  static const String addDebtLog = 'Add Debt Log';
-  static const String editDebtLog = 'Edit Debt Log';
 
   /// Notification
   static const String noCategory = 'No category data found.';
   static const String noWallet = 'No wallet data found.';
   static const String noTransaction = 'No transaction data found.';
-  static const String noDebt = 'No debts data found.';
-  static const String noLoan = 'No loans data found.';
   static const String transactionFieldRequired =
       'Please fill in all fields for the transaction.';
   // Alert
@@ -215,17 +198,12 @@ class Dictionary {
   static const String succAddTransaction = 'Add transaction successfully';
   static const String succAddCategory = 'Add category successfully';
   static const String succAddWallet = 'Add wallet successfully';
-  static const String succAddDebts = 'Add debts successfully';
-  static const String succAddDebtLog = 'Add debt log successfully';
   static const String succUpdateTransaction = 'Update transaction successfully';
   static const String succUpdateCategory = 'Update category successfully';
   static const String succUpdateWallet = 'Update wallet successfully';
-  static const String succUpdateDebts = 'Update debts successfully';
-  static const String succUpdateDebtLog = 'Update debt log successfully';
   static const String succDelTransaction = 'Transaction deleted successfully';
   static const String succDelCategory = 'Category deleted successfully';
   static const String succDelWallet = 'Wallet deleted successfully';
-  static const String succDelDebts = 'Debts deleted successfully';
   // Error
   static const String failLogin = 'Login failed';
   static const String failRegister = 'Register failed';
@@ -237,18 +215,13 @@ class Dictionary {
   static const String failSameSourceFund = 'Same source and destination wallet';
   static const String failAddCategory = 'Add category failed';
   static const String failAddWallet = 'Add wallet failed';
-  static const String failAddDebts = 'Add debts failed';
-  static const String failAddDebtLog = 'Add debt log failed';
   static const String failUpdateTransaction = 'Update transaction failed';
   static const String failSelectCategory = 'Please select a category first';
   static const String failUpdateCategory = 'Update category failed';
   static const String failUpdateWallet = 'Update wallet failed';
-  static const String failUpdateDebts = 'Update debts failed';
-  static const String failUpdateDebtLog = 'Update debt log failed';
   static const String failDelTransaction = 'Failed to delete transaction';
   static const String failDelCategory = 'Failed to delete category';
   static const String failDelWallet = 'Failed to delete wallet';
-  static const String failDelDebts = 'Failed to delete debts';
 
   /// Button
   static const String loadingBtn = 'Loading...';
@@ -278,15 +251,12 @@ class Dictionary {
   static const String addTransactionBtn = 'Add Transaction';
   static const String addCategoryBtn = 'Add Category';
   static const String addWalletBtn = 'Add Wallet';
-  static const String addDebtsBtn = 'Add Debts';
   static const String editTransactionBtn = 'Edit Transaction';
   static const String editCategoryBtn = 'Edit Category';
   static const String editWalletBtn = 'Edit Wallet';
-  static const String editDebtsBtn = 'Edit Debts';
   static const String deleteTransactionBtn = 'Delete Transaction';
   static const String deleteCategoryBtn = 'Delete Category';
   static const String deleteWalletBtn = 'Delete Wallet';
-  static const String deleteDebtsBtn = 'Delete Debts';
   static const String setBudgetBtn = 'Set Budget';
 
   // Dialog
@@ -297,8 +267,6 @@ class Dictionary {
       'Are you sure you want to delete this category?';
   static const String deleteWalletDialog =
       'Are you sure you want to delete this wallet?';
-  static const String deleteDebtsDialog =
-      'Are you sure you want to delete this debts?';
   static const String resetPasswordInstructions =
       'Please enter your email address. We will send you an email to reset your password.';
   static const String changePasswordDialog =

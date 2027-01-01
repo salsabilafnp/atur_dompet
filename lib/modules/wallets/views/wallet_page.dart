@@ -55,7 +55,7 @@ class _WalletsPageState extends State<WalletsPage>
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 960),
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+              padding: const EdgeInsets.all(12),
               child: Column(
                 children: [
                   // Tab Selector
@@ -124,13 +124,12 @@ class _WalletsPageState extends State<WalletsPage>
             BoxShadow(color: Colors.grey, offset: Offset(4, 4)),
           ],
         ),
-        child: FloatingActionButton.extended(
+        child: FloatingActionButton(
           onPressed: () =>
               WalletFormSheet.show(context, controller: controller),
           backgroundColor: Colors.black,
           foregroundColor: Colors.white,
-          icon: const Icon(Icons.add_card_outlined),
-          label: Text(Dictionary.addWalletBtn),
+          child: Icon(Icons.add_card_outlined),
         ),
       ),
     );
