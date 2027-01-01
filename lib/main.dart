@@ -2,6 +2,7 @@ import 'package:atur_dompet/config/theme/theme_controller.dart';
 import 'package:atur_dompet/config/utils/dictionary.dart';
 import 'package:atur_dompet/config/utils/route.dart';
 import 'package:atur_dompet/core/repositories/auth_repository.dart';
+import 'package:atur_dompet/core/services/notification_service.dart';
 import 'package:atur_dompet/modules/auth/controller/auth_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -15,6 +16,12 @@ Future<void> main() async {
     url: 'https://qcbkjsvinecykjmonjya.supabase.co',
     publishableKey: 'sb_publishable_7-UCT39pkdfpLlisl-d_UA_XB3RaohI',
   );
+
+  try {
+    await NotificationService.instance.init();
+  } catch (e) {
+    debugPrint('Init notifikasi gagal: $e');
+  }
 
   final authRepo = Get.put(AuthRepository());
   Get.put(AuthController(authRepo), permanent: true);

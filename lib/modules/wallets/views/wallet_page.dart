@@ -124,12 +124,10 @@ class _WalletsPageState extends State<WalletsPage>
             BoxShadow(color: Colors.grey, offset: Offset(4, 4)),
           ],
         ),
-        child: FloatingActionButton(
+        child: IconButton(
           onPressed: () =>
               WalletFormSheet.show(context, controller: controller),
-          backgroundColor: Colors.black,
-          foregroundColor: Colors.white,
-          child: Icon(Icons.add_card_outlined),
+          icon: Icon(Icons.add_card_outlined, color: Colors.white),
         ),
       ),
     );

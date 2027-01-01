@@ -198,7 +198,7 @@ class TransactionsPage extends GetView<TransactionController> {
           ],
         ),
         child: IconButton(
-          icon: const Icon(Icons.add, color: Colors.white, size: 30),
+          icon: const Icon(Icons.add, color: Colors.white),
           tooltip: Dictionary.addTransaction,
           onPressed: () => Get.toNamed(RouteNames.addTransaction),
         ),

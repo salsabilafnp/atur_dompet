@@ -118,6 +118,44 @@ class Dictionary {
   static const String customDate = 'Custom';
   static const String filterByCategory = 'Filter By Category';
 
+  // Reminder
+  static const String reminder = 'Reminder';
+  static const String addReminder = 'Add Reminder';
+  static const String editReminder = 'Edit Reminder';
+  static const String reminderDelete = 'Delete Reminder';
+  static const String reminderPermissionBody =
+      'Notifications must be allowed before you can use reminders.';
+  static const String reminderUnsupported =
+      'Reminders are only available in the mobile app.';
+  static const String reminderTitleRequired = 'Title is required';
+  static const String reminderDayRequired = 'Pick at least one day';
+  static const String reminderPastTime =
+      'Time has passed. Edit the reminder and pick a future time.';
+  static const String reminderLimit =
+      'Too many active reminders. Turn one off first.';
+  static const String reminderTitle = 'Title';
+  static const String reminderNote = 'Note';
+  static const String reminderDate = 'Date';
+  static const String reminderTime = 'Time';
+  static const String reminderShortMonth =
+      'Months without this date are skipped';
+  static const String reminderFailed = 'Failed to process reminder';
+  static const List<String> repeatLabels = [
+    'Once',
+    'Daily',
+    'Weekly',
+    'Monthly',
+  ];
+  static const List<String> weekdaysShort = [
+    'Mon',
+    'Tue',
+    'Wed',
+    'Thu',
+    'Fri',
+    'Sat',
+    'Sun',
+  ];
+
   /// Transaction
   // Options
   static const String all = 'All';
@@ -185,8 +223,10 @@ class Dictionary {
   static const String noCategory = 'No category data found.';
   static const String noWallet = 'No wallet data found.';
   static const String noTransaction = 'No transaction data found.';
+  static const String noReminder = 'No reminder data found.';
   static const String transactionFieldRequired =
       'Please fill in all fields for the transaction.';
+
   // Alert
   static const String succLogin = 'Login successfully';
   static const String succRegister = 'Register successfully';
@@ -222,6 +262,7 @@ class Dictionary {
   static const String failDelTransaction = 'Failed to delete transaction';
   static const String failDelCategory = 'Failed to delete category';
   static const String failDelWallet = 'Failed to delete wallet';
+  static const String failSetReminder = 'Failed to set reminder';
 
   /// Button
   static const String loadingBtn = 'Loading...';
@@ -238,6 +279,7 @@ class Dictionary {
   static const String registerBtn = 'Register';
   static const String logoutBtn = 'Logout';
   static const String setReminderBtn = 'Set Reminder';
+  static const String reminderAllowBtn = 'Allow Notifications';
   static const String aboutAppBtn = 'About App';
   static const String updateProfileBtn = 'Update Profile';
   static const String forgotPasswordBtn = 'Forgot Password?';

@@ -11,6 +11,8 @@ import 'package:atur_dompet/modules/categories/views/budget_setting_page.dart';
 import 'package:atur_dompet/modules/categories/views/category_page.dart';
 import 'package:atur_dompet/modules/dashboard/controllers/home_controller.dart';
 import 'package:atur_dompet/modules/dashboard/views/summary_page.dart';
+import 'package:atur_dompet/modules/reminders/controller/reminder_controller.dart';
+import 'package:atur_dompet/modules/reminders/views/reminder_page.dart';
 import 'package:atur_dompet/modules/transactions/controllers/transaction_controller.dart';
 import 'package:atur_dompet/modules/transactions/views/record_trx_page.dart';
 import 'package:atur_dompet/modules/transactions/views/transaction_log_page.dart';
@@ -23,6 +25,7 @@ class RouteNames {
   static const String login = '/login';
   static const String register = '/register';
   static const String home = '/home';
+  static const String reminders = '/reminders';
   static const String transactions = '/transactions';
   static const String category = '/category';
   static const String wallets = '/wallets';
@@ -73,6 +76,13 @@ class Routes {
     GetPage(
       name: RouteNames.resetPassword,
       page: () => const ResetPasswordPage(),
+    ),
+    GetPage(
+      name: RouteNames.reminders,
+      page: () => const ReminderPage(),
+      binding: BindingsBuilder(() {
+        Get.put(ReminderController());
+      }),
     ),
     GetPage(
       name: RouteNames.summary,

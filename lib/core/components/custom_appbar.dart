@@ -40,49 +40,9 @@ class CustomAppBar {
         child: Container(color: Colors.black, height: 2.0),
       ),
       actions: [
-        // Settings
-        PopupMenuButton<String>(
-          icon: const Icon(Icons.settings, color: Colors.black),
-          offset: const Offset(0, 45),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.zero, // Gaya RawBlock
-            side: const BorderSide(color: Colors.black, width: 2),
-          ),
-          onSelected: (value) {
-            switch (value) {
-              case 'profile':
-                Get.toNamed(RouteNames.profile);
-                break;
-              case 'reminder':
-                _showSetReminderDialog();
-                break;
-            }
-          },
-          itemBuilder: (BuildContext context) => [
-            const PopupMenuItem<String>(
-              value: 'profile',
-              child: Row(
-                children: [
-                  Icon(Icons.person_outline, color: Colors.black),
-                  SizedBox(width: 10),
-                  Text(Dictionary.profile),
-                ],
-              ),
-            ),
-            const PopupMenuItem<String>(
-              value: 'reminder',
-              child: Row(
-                children: [
-                  Icon(
-                    Icons.notifications_active_outlined,
-                    color: Colors.black,
-                  ),
-                  SizedBox(width: 10),
-                  Text(Dictionary.setReminderBtn),
-                ],
-              ),
-            ),
-          ],
+        IconButton(
+          icon: const Icon(Icons.notifications, color: Colors.black),
+          onPressed: () => Get.toNamed(RouteNames.reminders),
         ),
         const SizedBox(width: 8),
       ],
@@ -168,22 +128,6 @@ class CustomAppBar {
         child: Container(color: Colors.black, height: 2.0),
       ),
     );
-  }
-
-  // Helper: Dialog Set Reminder
-  static void _showSetReminderDialog() async {
-    final TimeOfDay? pickedTime = await showTimePicker(
-      context: Get.context!,
-      initialTime: const TimeOfDay(hour: 20, minute: 0),
-    );
-
-    if (pickedTime != null) {
-      Get.snackbar(
-        "Reminder Disimpan",
-        "Kamu akan diingatkan mencatat keuangan setiap pukul ${pickedTime.format(Get.context!)}",
-        snackPosition: SnackPosition.BOTTOM,
-      );
-    }
   }
 }
 

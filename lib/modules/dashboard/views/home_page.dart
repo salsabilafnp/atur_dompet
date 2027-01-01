@@ -252,7 +252,7 @@ class HomePage extends GetView<HomeController> {
     return InkWell(
       onTap: () => Get.toNamed(RouteNames.budgetSetting),
       child: Container(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           color: Colors.white,
           border: Border.all(color: Colors.black, width: 3),
