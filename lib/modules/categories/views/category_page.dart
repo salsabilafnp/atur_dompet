@@ -1,9 +1,7 @@
-import 'package:atur_dompet/config/theme/app_theme.dart';
 import 'package:atur_dompet/config/utils/category_helper.dart';
 import 'package:atur_dompet/config/utils/currency_input_formatter.dart';
 import 'package:atur_dompet/config/utils/dictionary.dart';
 import 'package:atur_dompet/config/utils/enum.dart';
-import 'package:atur_dompet/config/utils/format_helper.dart';
 import 'package:atur_dompet/core/components/app_bottom_sheet.dart';
 import 'package:atur_dompet/core/components/custom_appbar.dart';
 import 'package:atur_dompet/core/components/custom_notification.dart';
@@ -170,81 +168,6 @@ class CategoryPage extends GetView<CategoryController> {
               );
             },
           ),
-      ],
-    );
-  }
-
-  Widget _buildAmount(
-    BuildContext context,
-    double spent,
-    double limit, {
-    required bool isOver,
-  }) {
-    return FittedBox(
-      fit: BoxFit.scaleDown,
-      alignment: Alignment.centerLeft,
-      child: Text.rich(
-        TextSpan(
-          text: FormatHelper.currencyFormatter.format(spent),
-          style: AppTheme.monoTextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.bold,
-            color: isOver ? Theme.of(context).colorScheme.error : Colors.black,
-          ),
-          children: [
-            TextSpan(
-              text: ' / ${FormatHelper.currencyFormatter.format(limit)}',
-              style: AppTheme.monoTextStyle(
-                fontSize: 12,
-                color: Colors.black54,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildBar(double ratio, Color color, {double height = 10}) {
-    return Container(
-      height: height,
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: AppTheme.surfaceSunken,
-        border: Border.all(color: Colors.black, width: 2),
-      ),
-      child: Align(
-        alignment: Alignment.centerLeft,
-        child: FractionallySizedBox(
-          widthFactor: ratio.clamp(0.0, 1.0).toDouble(),
-          child: ColoredBox(color: color, child: const SizedBox.expand()),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildBarLabel(
-    BuildContext context,
-    String label,
-    double ratio,
-    Color color,
-    bool hasLimit,
-  ) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Text(
-          label,
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(color: color),
-        ),
-        Text(
-          hasLimit ? '${(ratio * 100).toStringAsFixed(1)}%' : '—',
-          style: AppTheme.monoTextStyle(
-            fontSize: 11,
-            fontWeight: FontWeight.bold,
-            color: color,
-          ),
-        ),
       ],
     );
   }
