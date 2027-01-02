@@ -8,8 +8,8 @@ import 'package:atur_dompet/modules/wallets/controllers/wallet_controller.dart';
 import 'package:atur_dompet/modules/wallets/views/components/wallet_card.dart';
 import 'package:atur_dompet/modules/wallets/views/components/wallet_form_sheet.dart';
 import 'package:atur_dompet/modules/wallets/views/components/wallet_summary_card.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
+import 'package:material_ui/material_ui.dart';
 
 class WalletsPage extends StatefulWidget {
   const WalletsPage({super.key});
@@ -151,7 +151,7 @@ class _WalletsPageState extends State<WalletsPage>
       onRefresh: controller.fetchWallets,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.only(bottom: 24),
+        padding: const EdgeInsets.only(bottom: 32),
         children: [
           // Wallet Summary
           WalletSummaryCard(
@@ -170,51 +170,31 @@ class _WalletsPageState extends State<WalletsPage>
 
           // Wallet List / Grid
           if (wallets.isEmpty)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 48),
-              child: Center(child: Text(Dictionary.noWallet)),
-            )
+            const Center(child: Text(Dictionary.noWallet))
           else
             LayoutBuilder(
               builder: (context, constraints) {
-                final isTwoColumns = constraints.maxWidth >= 600;
-                if (!isTwoColumns) {
-                  return Column(
-                    children: wallets
-                        .map(
-                          (w) => Padding(
-                            padding: const EdgeInsets.only(bottom: 12),
-                            child: WalletCard(
-                              wallet: w,
-                              onTap: () => Get.toNamed(
-                                RouteNames.walletDetail,
-                                arguments: w,
-                              ),
-                            ),
-                          ),
-                        )
-                        .toList(),
-                  );
-                }
+                const spacing = 12.0;
+                final columns = constraints.maxWidth >= 600 ? 2 : 1;
+                final width =
+                    (constraints.maxWidth - spacing * (columns - 1)) / columns;
 
-                return GridView.builder(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    crossAxisSpacing: 12,
-                    mainAxisSpacing: 12,
-                    mainAxisExtent: 170,
-                  ),
-                  itemCount: wallets.length,
-                  itemBuilder: (context, index) {
-                    final w = wallets[index];
-                    return WalletCard(
-                      wallet: w,
-                      onTap: () =>
-                          Get.toNamed(RouteNames.walletDetail, arguments: w),
-                    );
-                  },
+                return Wrap(
+                  spacing: spacing,
+                  runSpacing: spacing,
+                  children: [
+                    for (final w in wallets)
+                      SizedBox(
+                        width: width,
+                        child: WalletCard(
+                          wallet: w,
+                          onTap: () => Get.toNamed(
+                            RouteNames.walletDetail,
+                            arguments: w,
+                          ),
+                        ),
+                      ),
+                  ],
                 );
               },
             ),

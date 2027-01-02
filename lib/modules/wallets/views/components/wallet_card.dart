@@ -34,6 +34,7 @@ class WalletCard extends StatelessWidget {
 
     final String progressLabel;
     final String percentageText;
+    
     if (isOverlimit) {
       progressLabel = Dictionary.overLimit;
       percentageText = hasLimit

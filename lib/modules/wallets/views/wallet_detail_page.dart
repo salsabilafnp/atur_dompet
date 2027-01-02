@@ -7,9 +7,9 @@ import 'package:atur_dompet/modules/transactions/controllers/transaction_control
 import 'package:atur_dompet/modules/wallets/controllers/wallet_controller.dart';
 import 'package:atur_dompet/modules/wallets/views/components/wallet_form_sheet.dart';
 import 'package:atur_dompet/modules/wallets/views/components/wallet_hero_card.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 
 class WalletDetailPage extends StatelessWidget {
   final Wallet wallet;
@@ -105,7 +105,7 @@ class WalletDetailPage extends StatelessWidget {
                             ),
                           ),
                           padding: const EdgeInsets.only(bottom: 5),
-                          margin: const EdgeInsets.only(bottom: 10),
+                          margin: const EdgeInsets.only(bottom: 8),
                           child: Text(
                             entry.key,
                             style: Theme.of(context).textTheme.headlineSmall,
@@ -113,19 +113,30 @@ class WalletDetailPage extends StatelessWidget {
                         ),
 
                         // Transactions list
-                        Container(
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            border: Border.all(color: Colors.black, width: 2),
-                          ),
-                          child: Column(
-                            children: entry.value.asMap().entries.map((item) {
-                              return TransactionRow(
-                                trx: item.value,
-                                contextWalletId: wallet.id,
-                              );
-                            }).toList(),
-                          ),
+                        LayoutBuilder(
+                          builder: (context, constraints) {
+                            const spacing = 8.0;
+                            final columns = constraints.maxWidth >= 720 ? 2 : 1;
+                            final width =
+                                (constraints.maxWidth -
+                                    spacing * (columns - 1)) /
+                                columns;
+
+                            return Wrap(
+                              spacing: spacing,
+                              runSpacing: spacing,
+                              children: [
+                                for (final trx in entry.value)
+                                  SizedBox(
+                                    width: width,
+                                    child: TransactionRow(
+                                      trx: trx,
+                                      contextWalletId: wallet.id,
+                                    ),
+                                  ),
+                              ],
+                            );
+                          },
                         ),
                       ],
                     ),

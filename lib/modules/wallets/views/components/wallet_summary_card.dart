@@ -27,15 +27,13 @@ class WalletSummaryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(10),
+      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: Colors.white,
         border: Border.all(color: Colors.black, width: 5),
       ),
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final isTablet = constraints.maxWidth >= 600;
-
           final infoSection = Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -75,7 +73,7 @@ class WalletSummaryCard extends StatelessWidget {
                 child: Text(
                   FormatHelper.currencyFormatter.format(totalBalance),
                   style: AppTheme.monoTextStyle(
-                    fontSize: isTablet ? 42 : 34,
+                    fontSize: 28,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -95,16 +93,6 @@ class WalletSummaryCard extends StatelessWidget {
             icon: Icon(actionIcon ?? Icons.swap_horiz, size: 18),
             label: Text((actionLabel ?? Dictionary.transfer).toUpperCase()),
           );
-
-          if (isTablet) {
-            return Row(
-              children: [
-                Expanded(child: infoSection),
-                const SizedBox(width: 12),
-                actionBtn,
-              ],
-            );
-          }
 
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
