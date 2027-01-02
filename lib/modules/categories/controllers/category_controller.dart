@@ -60,6 +60,20 @@ class CategoryController extends GetxController {
     (sum, category) => sum + (category.monthlyLimit ?? 0),
   );
 
+  // Total pengeluaran bulan ini (semua kategori)
+  double get totalSpentThisMonth {
+    if (!Get.isRegistered<TransactionController>()) return 0;
+    final now = DateTime.now();
+    return Get.find<TransactionController>().allTransactions
+        .where(
+          (trx) =>
+              trx.type == TransactionType.expense &&
+              trx.transactionDate.year == now.year &&
+              trx.transactionDate.month == now.month,
+        )
+        .fold(0.0, (sum, trx) => sum + trx.amount);
+  }
+
   double spentThisMonth(String categoryId) =>
       spentInMonth(categoryId, DateTime.now());
 

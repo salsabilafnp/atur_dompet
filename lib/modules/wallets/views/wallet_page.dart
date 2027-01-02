@@ -2,10 +2,10 @@ import 'package:atur_dompet/config/utils/dictionary.dart';
 import 'package:atur_dompet/config/utils/enum.dart';
 import 'package:atur_dompet/config/utils/route.dart';
 import 'package:atur_dompet/core/components/custom_appbar.dart';
+import 'package:atur_dompet/core/components/progress_card.dart';
 import 'package:atur_dompet/core/components/section_tab.dart';
 import 'package:atur_dompet/core/models/wallet.dart';
 import 'package:atur_dompet/modules/wallets/controllers/wallet_controller.dart';
-import 'package:atur_dompet/modules/wallets/views/components/wallet_card.dart';
 import 'package:atur_dompet/modules/wallets/views/components/wallet_form_sheet.dart';
 import 'package:atur_dompet/modules/wallets/views/components/wallet_summary_card.dart';
 import 'package:get/get.dart';
@@ -186,7 +186,7 @@ class _WalletsPageState extends State<WalletsPage>
                     for (final w in wallets)
                       SizedBox(
                         width: width,
-                        child: WalletCard(
+                        child: ProgressCard.wallet(
                           wallet: w,
                           onTap: () => Get.toNamed(
                             RouteNames.walletDetail,
