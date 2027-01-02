@@ -1,11 +1,13 @@
+import 'package:atur_dompet/config/theme/app_theme.dart';
+import 'package:atur_dompet/config/utils/format_helper.dart';
 import 'package:atur_dompet/modules/dashboard/controllers/home_controller.dart';
 import 'package:fl_chart/fl_chart.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 
 class MonthlyTrendChart extends StatelessWidget {
   final List<MonthlyTotal> months;
-  final bool showExpense; // true = pakai nilai expense, false = income
+  final bool showExpense;
 
   const MonthlyTrendChart({
     super.key,
@@ -21,42 +23,74 @@ class MonthlyTrendChart extends StatelessWidget {
     final maxVal = values.isEmpty
         ? 1.0
         : values.reduce((a, b) => a > b ? a : b);
-    final chartMax = maxVal == 0 ? 1.0 : maxVal * 1.3;
+    final chartMax = maxVal == 0 ? 1.0 : maxVal * 1.1;
 
     return SizedBox(
-      height: 220,
+      height: 225,
       child: BarChart(
         BarChartData(
           maxY: chartMax,
           alignment: BarChartAlignment.spaceAround,
+          barTouchData: BarTouchData(
+            mouseCursorResolver: (event, response) => response?.spot != null
+                ? SystemMouseCursors.click
+                : SystemMouseCursors.basic,
+            touchTooltipData: BarTouchTooltipData(
+              getTooltipColor: (group) => Colors.white,
+              tooltipBorder: const BorderSide(color: Colors.black, width: 2),
+              tooltipBorderRadius: BorderRadius.zero,
+              tooltipPadding: const EdgeInsets.symmetric(
+                horizontal: 12,
+                vertical: 8,
+              ),
+              tooltipMargin: 8,
+              fitInsideHorizontally: true,
+              fitInsideVertically: true,
+              getTooltipItem: (group, groupIndex, rod, rodIndex) {
+                return BarTooltipItem(
+                  '${DateFormat('MMM yyyy').format(months[groupIndex].month).toUpperCase()}\n',
+                  Theme.of(context).textTheme.bodySmall!.copyWith(
+                    color: Colors.black87,
+                    fontWeight: FontWeight.bold,
+                  ),
+                  children: [
+                    TextSpan(
+                      text: FormatHelper.currencyFormatter.format(rod.toY),
+                      style: AppTheme.monoTextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.bold,
+                        color: showExpense
+                            ? Theme.of(context).colorScheme.error
+                            : Colors.black,
+                      ),
+                    ),
+                  ],
+                );
+              },
+            ),
+          ),
           gridData: FlGridData(
-            show: true,
             drawVerticalLine: false,
-            horizontalInterval: chartMax / 4,
             getDrawingHorizontalLine: (value) =>
-                FlLine(color: Colors.grey.shade200, strokeWidth: 1),
+                FlLine(color: Colors.black26, strokeWidth: 1),
           ),
           borderData: FlBorderData(show: false),
           titlesData: FlTitlesData(
-            leftTitles: const AxisTitles(
-              sideTitles: SideTitles(showTitles: false),
-            ),
+            leftTitles: const AxisTitles(),
             rightTitles: AxisTitles(
               sideTitles: SideTitles(
                 showTitles: true,
-                reservedSize: 50,
+                reservedSize: 40,
                 getTitlesWidget: (value, meta) {
                   if (value == 0) return const SizedBox.shrink();
                   return Text(
                     _compactNumber(value),
-                    style: const TextStyle(fontSize: 10, color: Colors.grey),
+                    style: const TextStyle(fontSize: 10, color: Colors.black87),
                   );
                 },
               ),
             ),
-            topTitles: const AxisTitles(
-              sideTitles: SideTitles(showTitles: false),
-            ),
+            topTitles: const AxisTitles(),
             bottomTitles: AxisTitles(
               sideTitles: SideTitles(
                 showTitles: true,
@@ -69,9 +103,10 @@ class MonthlyTrendChart extends StatelessWidget {
                   return Padding(
                     padding: const EdgeInsets.only(top: 6),
                     child: Text(
-                      DateFormat('MMM').format(months[index].month),
-                      style: TextStyle(
-                        fontSize: 12,
+                      DateFormat(
+                        'MMM yyyy',
+                      ).format(months[index].month).toUpperCase(),
+                      style: Theme.of(context).textTheme.bodySmall!.copyWith(
                         fontWeight: isSelected
                             ? FontWeight.bold
                             : FontWeight.normal,
@@ -79,7 +114,7 @@ class MonthlyTrendChart extends StatelessWidget {
                             ? (showExpense
                                   ? Theme.of(context).colorScheme.error
                                   : Colors.black)
-                            : Colors.grey,
+                            : Colors.black87,
                       ),
                     ),
                   );
@@ -99,7 +134,7 @@ class MonthlyTrendChart extends StatelessWidget {
                 BarChartRodData(
                   toY: value,
                   width: 32,
-                  borderRadius: BorderRadius.circular(1),
+                  borderRadius: BorderRadius.circular(0),
                   color: isSelected
                       ? (showExpense
                             ? Theme.of(context).colorScheme.error
@@ -107,7 +142,7 @@ class MonthlyTrendChart extends StatelessWidget {
                       : (showExpense
                             ? Theme.of(
                                 context,
-                              ).colorScheme.error.withValues(alpha: 0.35)
+                              ).colorScheme.error.withValues(alpha: 0.4)
                             : Colors.black26),
                 ),
               ],
@@ -119,8 +154,8 @@ class MonthlyTrendChart extends StatelessWidget {
   }
 
   String _compactNumber(double value) {
-    if (value >= 1000000) return '${(value / 1000000).toStringAsFixed(1)}m';
-    if (value >= 1000) return '${(value / 1000).toStringAsFixed(0)}k';
+    if (value >= 1000000) return '${(value / 1000000).toStringAsFixed(1)} m';
+    if (value >= 1000) return '${(value / 1000).toStringAsFixed(0)} k';
     return value.toStringAsFixed(0);
   }
 }

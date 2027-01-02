@@ -177,7 +177,7 @@ class _WalletsPageState extends State<WalletsPage>
           else
             LayoutBuilder(
               builder: (context, constraints) {
-                final isTwoColumns = constraints.maxWidth >= 720;
+                final isTwoColumns = constraints.maxWidth >= 600;
                 if (!isTwoColumns) {
                   return Column(
                     children: wallets

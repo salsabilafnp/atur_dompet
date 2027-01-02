@@ -1,7 +1,7 @@
 import 'package:atur_dompet/config/utils/dictionary.dart';
 import 'package:atur_dompet/core/components/square_button.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 
 class MonthNavigator extends StatelessWidget {
   final DateTime month;
@@ -18,7 +18,7 @@ class MonthNavigator extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 60,
+      height: 55,
       padding: const EdgeInsets.all(5),
       decoration: BoxDecoration(
         color: Colors.white,

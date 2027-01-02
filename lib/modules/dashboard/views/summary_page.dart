@@ -8,10 +8,11 @@ import 'package:atur_dompet/core/components/chart/monthly_trend_chart.dart';
 import 'package:atur_dompet/core/components/chart/pie_chart_distribution.dart';
 import 'package:atur_dompet/core/components/custom_appbar.dart';
 import 'package:atur_dompet/modules/dashboard/controllers/home_controller.dart';
+import 'package:atur_dompet/modules/dashboard/views/components/money_card.dart';
 import 'package:atur_dompet/modules/dashboard/views/components/month_navigator.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Summary analytics presented with RAWBLOCK's square-edged visual language.
 class SummaryPage extends GetView<HomeController> {
@@ -49,11 +50,12 @@ class SummaryPage extends GetView<HomeController> {
                   onNext: controller.goToNextMonth,
                 ),
                 const SizedBox(height: 10),
+
                 // Money Card Info
                 Row(
                   children: [
                     Expanded(
-                      child: _MoneyCard(
+                      child: MoneyCard(
                         label: Dictionary.moneyOut,
                         amount: expense,
                         color: Theme.of(context).colorScheme.error,
@@ -64,7 +66,7 @@ class SummaryPage extends GetView<HomeController> {
                     ),
                     const SizedBox(width: 8),
                     Expanded(
-                      child: _MoneyCard(
+                      child: MoneyCard(
                         label: Dictionary.moneyIn,
                         amount: income,
                         color: Theme.of(context).colorScheme.tertiary,
@@ -75,8 +77,10 @@ class SummaryPage extends GetView<HomeController> {
                   ],
                 ),
                 const SizedBox(height: 10),
-                // Breakdown
+
+                /// Breakdown
                 if (isBreakdown) ...[
+                  // Chart
                   if (chartData.isNotEmpty)
                     _buildBreakdownChart(
                       context,
@@ -84,24 +88,32 @@ class SummaryPage extends GetView<HomeController> {
                       isMoneyOut: isMoneyOut,
                     )
                   else
-                    _EmptyPanel(message: Dictionary.noCategory),
+                    _EmptyPanel(message: Dictionary.noTransactions),
                   const SizedBox(height: 10),
+
+                  // Budget Progress
                   if (isMoneyOut &&
                       controller.categoryC.overallMonthlyBudget.value > 0) ...[
                     _buildBudgetProgress(context, expense),
                     const SizedBox(height: 12),
                   ],
+
+                  // Category List
                   if (chartData.isNotEmpty)
                     _buildCategoryList(context, chartData),
                 ] else ...[
+                  /// Trends
+                  // Insight
                   _buildTrendInsight(context),
                   const SizedBox(height: 10),
+
+                  // Chart
                   _buildTrendChart(context, month, isMoneyOut),
                   const SizedBox(height: 10),
+
+                  // Category List
                   if (chartData.isNotEmpty)
-                    _buildCategoryList(context, chartData)
-                  else
-                    _EmptyPanel(message: Dictionary.noCategory),
+                    _buildCategoryList(context, chartData),
                 ],
               ],
             ),
@@ -240,29 +252,34 @@ class SummaryPage extends GetView<HomeController> {
   // Trend Insight
   Widget _buildTrendInsight(BuildContext context) {
     final isExpense = controller.moneyOutSelected.value;
+    final isIncrease = controller.isComparisonIncrease;
+
     return Container(
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
         color: Colors.white,
-        border: Border.all(color: Colors.black, width: 3),
+        border: Border.all(color: Colors.black, width: 2),
       ),
       child: Row(
         children: [
+          // Icon
           Container(
-            width: 40,
-            height: 40,
+            width: 35,
+            height: 35,
             decoration: BoxDecoration(
-              color: isExpense
-                  ? Theme.of(context).colorScheme.error
-                  : Theme.of(context).colorScheme.tertiary,
-              border: Border.all(color: Colors.black, width: 3),
+              color: isIncrease != isExpense
+                  ? Theme.of(context).colorScheme.tertiary
+                  : Theme.of(context).colorScheme.error,
+              border: Border.all(color: Colors.black, width: 2),
             ),
             child: Icon(
-              isExpense ? Icons.trending_down : Icons.trending_up,
+              isIncrease ? Icons.trending_up : Icons.trending_down,
               color: Colors.white,
             ),
           ),
           const SizedBox(width: 10),
+
+          // Insight
           Expanded(
             child: Text(
               controller.comparisonInsightText.toUpperCase(),
@@ -325,14 +342,28 @@ class SummaryPage extends GetView<HomeController> {
     BuildContext context,
     List<CategoryChartItem> chartData,
   ) {
+    // Expenses Budget
+    final limits = <String, double>{
+      if (controller.moneyOutSelected.value)
+        for (final category in controller.categoryC.expenseCategories)
+          category.name: category.monthlyLimit ?? 0,
+    };
+
     return CategoryTableCard(
       leftHeader: Dictionary.category,
       rightHeader: Dictionary.shareAmount,
       rows: chartData.asMap().entries.map((entry) {
         final item = entry.value;
         final isLast = entry.key == chartData.length - 1;
+        final limit = limits[item.categoryName] ?? 0;
+        final isOverBudget = limit > 0 && item.amount > limit;
+
         return CategoryTableRow(
           name: item.categoryName,
+          description: isOverBudget
+              ? 'Over budget = ${FormatHelper.currencyFormatter.format(item.amount - limit)}'
+              : null,
+          colorDesc: Theme.of(context).colorScheme.error,
           icon: item.icon,
           color: item.segmentColor,
           amount: item.amount,
@@ -340,74 +371,6 @@ class SummaryPage extends GetView<HomeController> {
           showDivider: !isLast,
         );
       }).toList(),
-    );
-  }
-}
-
-// WIDGET MONEY CARD
-class _MoneyCard extends StatelessWidget {
-  final String label;
-  final double amount;
-  final Color color;
-  final bool isSelected;
-  final VoidCallback onTap;
-  final bool isIncome;
-
-  const _MoneyCard({
-    required this.label,
-    required this.amount,
-    required this.color,
-    required this.isSelected,
-    required this.onTap,
-    this.isIncome = true,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      color: Colors.white,
-      child: InkWell(
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(
-            border: Border.all(color: Colors.black, width: isSelected ? 5 : 3),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.bodySmall,
-                    ),
-                  ),
-                  Icon(
-                    isIncome ? Icons.arrow_downward : Icons.arrow_upward,
-                    color: color,
-                    size: 15,
-                  ),
-                ],
-              ),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  FormatHelper.currencyFormatter.format(amount),
-                  style: AppTheme.monoTextStyle(
-                    fontWeight: FontWeight.bold,
-                    color: color,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }
@@ -420,15 +383,17 @@ class _OutlinedBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       decoration: BoxDecoration(
         color: AppTheme.surfaceSunken,
         border: Border.all(color: Colors.black, width: 2),
       ),
       child: Text(
         label,
-        maxLines: 1,
-        style: AppTheme.monoTextStyle(fontSize: 9, fontWeight: FontWeight.bold),
+        style: AppTheme.monoTextStyle(
+          fontSize: 10,
+          fontWeight: FontWeight.bold,
+        ),
       ),
     );
   }

@@ -361,88 +361,109 @@ class HomePage extends GetView<HomeController> {
                       style: Theme.of(context).textTheme.headlineMedium
                           ?.copyWith(fontWeight: FontWeight.bold),
                     )
-                  : Column(
-                      children: budgetedCategories.map((category) {
-                        final double catSpent = controller.categoryC
-                            .spentThisMonth(category.id);
-                        final double catLimit = category.monthlyLimit ?? 0;
-                        final double catRatio = catLimit > 0
-                            ? (catSpent / catLimit)
-                            : 0.0;
-                        final bool isCatOver = catSpent > catLimit;
-                        final bool isCatNear = catRatio >= 0.9;
-                        final Color catBarColor = (isCatOver || isCatNear)
-                            ? Theme.of(context).colorScheme.error
-                            : Colors.black;
+                  : LayoutBuilder(
+                      builder: (context, constraints) {
+                        const spacing = 16.0;
+                        final columns = constraints.maxWidth >= 600 ? 2 : 1;
+                        final itemWidth =
+                            (constraints.maxWidth - spacing * (columns - 1)) /
+                            columns;
 
-                        return Padding(
-                          padding: const EdgeInsets.only(bottom: 10),
-                          child: Column(
-                            children: [
-                              Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Expanded(
-                                    child: Text(
-                                      category.name.toUpperCase(),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .labelSmall
-                                          ?.copyWith(
-                                            fontWeight: FontWeight.bold,
-                                          ),
-                                    ),
-                                  ),
-                                  Text(
-                                    '${FormatHelper.currencyFormatter.format(catSpent)} / ${FormatHelper.currencyFormatter.format(catLimit)}',
-                                    style: AppTheme.monoTextStyle(
-                                      fontSize: 12,
-                                      fontWeight: isCatOver
-                                          ? FontWeight.bold
-                                          : FontWeight.normal,
-                                      color: isCatOver
-                                          ? Theme.of(context).colorScheme.error
-                                          : Colors.black,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 4),
-                              Container(
-                                height: 8,
-                                width: double.infinity,
-                                decoration: BoxDecoration(
-                                  color: Colors.white,
-                                  border: Border.all(
-                                    color: Colors.black,
-                                    width: 2,
-                                  ),
-                                ),
-                                child: Align(
-                                  alignment: Alignment.centerLeft,
-                                  child: FractionallySizedBox(
-                                    widthFactor: catRatio
-                                        .clamp(0.0, 1.0)
-                                        .toDouble(),
-                                    child: ColoredBox(
-                                      color: catBarColor,
-                                      child: const SizedBox.expand(),
-                                    ),
-                                  ),
+                        return Wrap(
+                          spacing: spacing,
+                          runSpacing: 10,
+                          children: [
+                            for (final category in budgetedCategories)
+                              SizedBox(
+                                width: itemWidth,
+                                child: _buildCategoryBudgetItem(
+                                  context,
+                                  category,
                                 ),
                               ),
-                            ],
-                          ),
+                          ],
                         );
-                      }).toList(),
+                      },
                     ),
             ),
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildCategoryBudgetItem(
+    BuildContext context,
+    CategoryTransaction category,
+  ) {
+    final double spent = controller.categoryC.spentThisMonth(category.id);
+    final double limit = category.monthlyLimit ?? 0;
+    final double ratio = limit > 0 ? spent / limit : 0.0;
+    final bool isOver = spent > limit;
+    final Color error = Theme.of(context).colorScheme.error;
+
+    return Column(
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Expanded(
+              child: Text(
+                category.name.toUpperCase(),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(
+                  context,
+                ).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.bold),
+              ),
+            ),
+            Expanded(
+              child: RichText(
+                textAlign: TextAlign.right,
+                text: TextSpan(
+                  style: AppTheme.monoTextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                    color: isOver ? error : Colors.black,
+                  ),
+                  children: [
+                    TextSpan(
+                      text: FormatHelper.currencyFormatter.format(spent),
+                    ),
+                    TextSpan(
+                      text:
+                          ' / ${FormatHelper.currencyFormatter.format(limit)}',
+                      style: AppTheme.monoTextStyle(
+                        fontSize: 10,
+                        color: Colors.black54,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 4),
+        Container(
+          height: 8,
+          width: double.infinity,
+          decoration: BoxDecoration(
+            color: Colors.white,
+            border: Border.all(color: Colors.black, width: 2),
+          ),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: FractionallySizedBox(
+              widthFactor: ratio.clamp(0.0, 1.0).toDouble(),
+              child: ColoredBox(
+                color: isOver || ratio >= 0.9 ? error : Colors.black,
+                child: const SizedBox.expand(),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

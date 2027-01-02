@@ -10,6 +10,18 @@ import 'package:atur_dompet/modules/transactions/controllers/transaction_control
 import 'package:atur_dompet/modules/wallets/controllers/wallet_controller.dart';
 import 'package:get/get.dart';
 
+class MonthlyTotal {
+  final DateTime month;
+  final double income;
+  final double expense;
+
+  const MonthlyTotal({
+    required this.month,
+    required this.income,
+    required this.expense,
+  });
+}
+
 class HomeController extends GetxController {
   final WalletController walletC = Get.find<WalletController>();
   final CategoryController categoryC = Get.find<CategoryController>();
@@ -82,23 +94,26 @@ class HomeController extends GetxController {
     );
   });
 
+  double get comparisonDifference {
+    final current = selectedMonth.value;
+    final previous = DateTime(current.year, current.month - 1);
+
+    return moneyOutSelected.value
+        ? monthExpense(current) - monthExpense(previous)
+        : monthIncome(current) - monthIncome(previous);
+  }
+
+  bool get isComparisonIncrease => comparisonDifference >= 0;
+
   String get comparisonInsightText {
-    final currentMonth = selectedMonth.value;
-    final previousMonth = DateTime(currentMonth.year, currentMonth.month - 1);
-    final current = moneyOutSelected.value
-        ? monthExpense(currentMonth)
-        : monthIncome(currentMonth);
-    final previous = moneyOutSelected.value
-        ? monthExpense(previousMonth)
-        : monthIncome(previousMonth);
-    final difference = current - previous;
     final label = moneyOutSelected.value
         ? Dictionary.expenses
         : Dictionary.income;
-    final direction = difference >= 0
+    final direction = isComparisonIncrease
         ? Dictionary.increase
         : Dictionary.decrease;
-    return '$label $direction ${FormatHelper.currencyFormatter.format(difference.abs())} compared to previous month';
+
+    return '$label $direction ${FormatHelper.currencyFormatter.format(comparisonDifference.abs())} compared to previous month';
   }
 
   // Filter
@@ -261,16 +276,4 @@ class HomeController extends GetxController {
     chartItems.sort((a, b) => b.percentage.compareTo(a.percentage));
     return chartItems;
   }
-}
-
-class MonthlyTotal {
-  final DateTime month;
-  final double income;
-  final double expense;
-
-  const MonthlyTotal({
-    required this.month,
-    required this.income,
-    required this.expense,
-  });
 }

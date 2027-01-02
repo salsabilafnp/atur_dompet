@@ -130,7 +130,24 @@ class TransactionsPage extends GetView<TransactionController> {
                   await controller.fetchTransactions();
                 },
                 child: groups.isEmpty
-                    ? Center(child: Text(Dictionary.noTransaction))
+                    ? Center(
+                        child: Column(
+                          children: [
+                            Text(Dictionary.noTransaction),
+                            SizedBox(
+                              width: double.infinity,
+                              child: ElevatedButton.icon(
+                                onPressed: () =>
+                                    Get.toNamed(RouteNames.category),
+                                icon: const Icon(Icons.category_outlined),
+                                label: Text(
+                                  Dictionary.manageCategories.toUpperCase(),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      )
                     : ListView.builder(
                         physics: const AlwaysScrollableScrollPhysics(),
                         padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -346,7 +363,7 @@ class TransactionsPage extends GetView<TransactionController> {
                   }
 
                   return _buildChipFilter(
-                  cat.name.capitalizeFirst,
+                    cat.name.capitalizeFirst,
                     controller.selectedCategoryFilter.value == cat.id,
                     () => controller.setCategoryFilter(cat.id),
                     borderColor: customBorderColor,

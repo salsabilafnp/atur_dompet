@@ -34,7 +34,7 @@ class WalletSummaryCard extends StatelessWidget {
       ),
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final isTablet = constraints.maxWidth >= 720;
+          final isTablet = constraints.maxWidth >= 600;
 
           final infoSection = Column(
             crossAxisAlignment: CrossAxisAlignment.start,

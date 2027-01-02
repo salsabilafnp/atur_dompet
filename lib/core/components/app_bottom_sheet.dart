@@ -18,41 +18,41 @@ class AppBottomSheet {
 
     return Get.bottomSheet<T>(
       isScrollControlled: true,
-      Container(
-        padding: EdgeInsets.only(
-          left: 15,
-          right: 15,
-          top: 20,
-          bottom: bottomInset + 20,
-        ),
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          border: Border(top: BorderSide(color: Colors.black, width: 3)),
-        ),
+      Align(
+        alignment: Alignment.bottomCenter,
+        heightFactor: 1,
         child: ConstrainedBox(
-          constraints: BoxConstraints(
-            maxHeight: screenHeight * maxHeightFactor,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // Drag Handle
-              Container(
-                width: 50,
-                height: 5,
-                decoration: BoxDecoration(
-                  color: Colors.black,
-                  borderRadius: BorderRadius.circular(10),
-                ),
+          constraints: const BoxConstraints(maxWidth: 600),
+          child: Container(
+            padding: EdgeInsets.fromLTRB(15, 20, 15, bottomInset + 20),
+            decoration: const BoxDecoration(
+              color: Colors.white,
+              border: Border(top: BorderSide(color: Colors.black, width: 3)),
+            ),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight: screenHeight * maxHeightFactor,
               ),
-              const SizedBox(height: 15),
-              // Content
-              Flexible(
-                child: isScrollable
-                    ? SingleChildScrollView(child: child)
-                    : child,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 50,
+                    height: 5,
+                    decoration: BoxDecoration(
+                      color: Colors.black,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                  const SizedBox(height: 15),
+                  Flexible(
+                    child: isScrollable
+                        ? SingleChildScrollView(child: child)
+                        : child,
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
       ),

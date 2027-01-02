@@ -45,7 +45,7 @@ class MainScreen extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final isTablet = constraints.maxWidth >= 700;
+        final isTablet = constraints.maxWidth >= 600;
         return Obx(() {
           final selectedIndex = controller.selectedIndex.value.clamp(
             0,
@@ -61,8 +61,15 @@ class MainScreen extends StatelessWidget {
                       onDestinationSelected: controller.changeTabIndex,
                       labelType: NavigationRailLabelType.all,
                       destinations: _destinations,
+                      selectedLabelTextStyle: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                      ),
+                      unselectedLabelTextStyle: const TextStyle(
+                        fontWeight: FontWeight.normal,
+                      ),
+                      indicatorColor: Colors.black,
                     ),
-                    const VerticalDivider(width: 1),
+                    const VerticalDivider(width: 2),
                   ],
                   Expanded(
                     child: IndexedStack(index: selectedIndex, children: pages),
@@ -81,12 +88,14 @@ class MainScreen extends StatelessWidget {
                     child: BottomNavigationBar(
                       currentIndex: selectedIndex,
                       onTap: controller.changeTabIndex,
-                      type: BottomNavigationBarType.fixed,
+                      type: BottomNavigationBarType.shifting,
                       selectedItemColor: Colors.black,
                       unselectedItemColor: Colors.grey,
-                      showUnselectedLabels: true,
                       selectedFontSize: 11,
                       unselectedFontSize: 10,
+                      selectedLabelStyle: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                      ),
                       items: const [
                         BottomNavigationBarItem(
                           icon: Icon(Icons.home_outlined),

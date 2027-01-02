@@ -115,7 +115,7 @@ class _ReportExportDialogState extends State<ReportExportDialog> {
         : _monthFormat.format(_selectedMonth);
 
     return AlertDialog(
-      constraints: const BoxConstraints(maxWidth: 520),
+      constraints: const BoxConstraints(maxWidth: 600),
       actionsOverflowDirection: VerticalDirection.down,
       actionsOverflowButtonSpacing: 8,
       title: const Text(Dictionary.report),

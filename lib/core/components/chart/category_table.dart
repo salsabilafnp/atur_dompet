@@ -50,7 +50,7 @@ class CategoryTableCard extends StatelessWidget {
               ],
             ),
           ),
-          const Divider(height: 3, thickness: 3, color: Colors.black),
+          const Divider(height: 2, thickness: 3, color: Colors.black),
           if (rows.isEmpty && emptyWidget != null) emptyWidget! else ...rows,
         ],
       ),
@@ -61,6 +61,8 @@ class CategoryTableCard extends StatelessWidget {
 /// Category Table Row
 class CategoryTableRow extends StatelessWidget {
   final String name;
+  final String? description;
+  final Color? colorDesc;
   final String? icon;
   final Color color;
   final double amount;
@@ -72,6 +74,8 @@ class CategoryTableRow extends StatelessWidget {
   const CategoryTableRow({
     super.key,
     required this.name,
+    this.description,
+    this.colorDesc,
     required this.icon,
     required this.color,
     required this.amount,
@@ -87,7 +91,7 @@ class CategoryTableRow extends StatelessWidget {
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
         border: showDivider
-            ? const Border(bottom: BorderSide(color: Colors.black, width: 3))
+            ? const Border(bottom: BorderSide(color: Colors.black, width: 2))
             : null,
       ),
       child: Row(
@@ -107,13 +111,26 @@ class CategoryTableRow extends StatelessWidget {
           ),
           const SizedBox(width: 10),
           Expanded(
-            child: Text(
-              name,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: Theme.of(
-                context,
-              ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.bold),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  name,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.bold),
+                ),
+                if (description != null)
+                  Text(
+                    description!,
+                    style: AppTheme.monoTextStyle(
+                      fontSize: 10,
+                      color: colorDesc!,
+                    ),
+                  ),
+              ],
             ),
           ),
           const SizedBox(width: 8),

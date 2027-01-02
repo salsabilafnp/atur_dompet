@@ -10,9 +10,9 @@ import 'package:atur_dompet/core/components/custom_appbar.dart';
 import 'package:atur_dompet/core/components/square_button.dart';
 import 'package:atur_dompet/core/models/category_transaction.dart';
 import 'package:atur_dompet/modules/categories/controllers/category_controller.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import 'package:material_ui/material_ui.dart';
 
 class BudgetSettingPage extends GetView<CategoryController> {
   const BudgetSettingPage({super.key});
@@ -50,7 +50,7 @@ class BudgetSettingPage extends GetView<CategoryController> {
           },
           child: Center(
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 672),
+              constraints: const BoxConstraints(maxWidth: 600),
               child: ListView(
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: const EdgeInsets.all(12),
@@ -82,7 +82,7 @@ class BudgetSettingPage extends GetView<CategoryController> {
                 child: ElevatedButton.icon(
                   onPressed: () => Get.toNamed(RouteNames.category),
                   icon: const Icon(Icons.category_outlined),
-                  label: Text(Dictionary.categories.toUpperCase()),
+                  label: Text(Dictionary.manageCategories.toUpperCase()),
                 ),
               ),
             ),
@@ -96,8 +96,12 @@ class BudgetSettingPage extends GetView<CategoryController> {
                 ],
               ),
               child: IconButton(
-                icon: const Icon(Icons.category, color: Colors.white, size: 30),
-                tooltip: Dictionary.categories,
+                icon: const Icon(
+                  Icons.category_outlined,
+                  color: Colors.white,
+                  size: 30,
+                ),
+                tooltip: Dictionary.manageCategories,
                 onPressed: () => Get.toNamed(RouteNames.category),
               ),
             )

@@ -16,26 +16,18 @@ class AuthTemplate extends StatelessWidget {
           builder: (context, constraints) {
             if (constraints.maxWidth >= 800) {
               return Padding(
-                padding: const EdgeInsets.all(32),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 1240),
-                  child: SizedBox.expand(
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Expanded(child: _buildTabletBranding(context)),
-                        const SizedBox(width: 40),
-                        Expanded(
-                          child: Center(
-                            child: ConstrainedBox(
-                              constraints: const BoxConstraints(maxWidth: 520),
-                              child: _buildTabletForm(context),
-                            ),
-                          ),
-                        ),
-                      ],
+                padding: const EdgeInsets.all(28),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  mainAxisAlignment: MainAxisAlignment.spaceAround,
+                  children: [
+                    Expanded(flex: 2, child: _buildTabletBranding(context)),
+                    const SizedBox(width: 30),
+                    Expanded(
+                      flex: 1,
+                      child: Center(child: _buildTabletForm(context)),
                     ),
-                  ),
+                  ],
                 ),
               );
             }
@@ -47,11 +39,11 @@ class AuthTemplate extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     _buildMobileBranding(context),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 24),
                     header,
                     Container(
                       margin: const EdgeInsets.only(top: 10),
-                      padding: const EdgeInsets.all(15),
+                      padding: const EdgeInsets.all(12),
                       child: child,
                     ),
                   ],
@@ -66,11 +58,8 @@ class AuthTemplate extends StatelessWidget {
 
   Widget _buildTabletBranding(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(40),
-      decoration: BoxDecoration(
-        color: AppTheme.black,
-        borderRadius: BorderRadius.circular(24),
-      ),
+      padding: const EdgeInsets.all(36),
+      decoration: BoxDecoration(color: AppTheme.black),
       child: LayoutBuilder(
         builder: (context, constraints) => SingleChildScrollView(
           child: ConstrainedBox(
@@ -82,7 +71,7 @@ class AuthTemplate extends StatelessWidget {
                   radius: 100,
                   backgroundColor: Theme.of(context).colorScheme.onPrimary,
                   child: Padding(
-                    padding: const EdgeInsets.all(18),
+                    padding: const EdgeInsets.all(16),
                     child: Image.asset(
                       'assets/images/logo-aturdompet.png',
                       fit: BoxFit.contain,
@@ -123,7 +112,7 @@ class AuthTemplate extends StatelessWidget {
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         border: Border.all(color: AppTheme.black, width: 2),
-        borderRadius: BorderRadius.circular(16),
+        boxShadow: const [BoxShadow(color: Colors.grey, offset: Offset(4, 4))],
       ),
       child: SingleChildScrollView(
         child: Column(
