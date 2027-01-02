@@ -6,8 +6,8 @@ import 'package:atur_dompet/config/utils/format_helper.dart';
 import 'package:atur_dompet/config/utils/route.dart';
 import 'package:atur_dompet/core/models/transaction.dart';
 import 'package:atur_dompet/modules/transactions/controllers/transaction_controller.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
+import 'package:material_ui/material_ui.dart';
 
 class TransactionRow extends StatelessWidget {
   final Transaction trx;
@@ -72,7 +72,7 @@ class TransactionRow extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
         decoration: BoxDecoration(
-          border: Border(bottom: BorderSide(color: Colors.black, width: 2)),
+          border: Border.all(color: Colors.black, width: 2),
         ),
         child: Row(
           children: [

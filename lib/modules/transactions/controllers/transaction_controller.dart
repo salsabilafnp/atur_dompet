@@ -9,9 +9,9 @@ import 'package:atur_dompet/core/models/wallet.dart';
 import 'package:atur_dompet/core/repositories/transaction_repository.dart';
 import 'package:atur_dompet/modules/categories/controllers/category_controller.dart';
 import 'package:atur_dompet/modules/wallets/controllers/wallet_controller.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 
 class TransactionController extends GetxController {
   final TransactionRepository _repository = TransactionRepository();
@@ -134,6 +134,19 @@ class TransactionController extends GetxController {
   void clearSearchQuery() {
     searchTextController.clear();
     searchQuery.value = '';
+  }
+
+  bool get hasActiveFilter =>
+      searchQuery.value.isNotEmpty ||
+      selectedFilter.value != Dictionary.all ||
+      selectedCategoryFilter.value.isNotEmpty ||
+      selectedDateFilter.value != FilterRange.allTime;
+
+  void resetFilters() {
+    clearSearchQuery();
+    selectedFilter.value = Dictionary.all;
+    selectedCategoryFilter.value = '';
+    selectedDateFilter.value = FilterRange.allTime;
   }
 
   // Setter Selected Filter
@@ -264,6 +277,36 @@ class TransactionController extends GetxController {
     return groups;
   }
 
+  // Transaksi asli saat mode edit, untuk pratinjau saldo
+  Transaction? originalTransaction;
+
+  /// Perubahan saldo per dompet jika form disimpan.
+  Map<String, double> balanceChanges(double amount) {
+    final changes = <String, double>{};
+
+    void apply(String type, String source, String? target, double value) {
+      if (source.isEmpty) return;
+      final sign = type == TransactionType.income ? 1 : -1;
+      changes[source] = (changes[source] ?? 0) + sign * value;
+      if (type == TransactionType.transfer && (target ?? '').isNotEmpty) {
+        changes[target!] = (changes[target] ?? 0) + value;
+      }
+    }
+
+    // Mode edit: batalkan dulu efek transaksi lama
+    final old = originalTransaction;
+    if (old != null) {
+      apply(old.type, old.walletId, old.destinationWalletId, -old.amount);
+    }
+    apply(
+      formType.value,
+      selectedWalletId.value,
+      selectedDestinationWalletId.value,
+      amount,
+    );
+    return changes;
+  }
+
   // INIT FORM
   void initForm({
     Transaction? trx,
@@ -271,6 +314,7 @@ class TransactionController extends GetxController {
     String? initialWalletId,
     String? initialDestinationWalletId,
   }) {
+    originalTransaction = trx;
     if (trx != null) {
       isEditMode.value = true;
       editingTransactionId.value = trx.id;
@@ -374,7 +418,7 @@ class TransactionController extends GetxController {
         date: date,
       );
 
-      _walletC.fetchWallets();
+      await _walletC.fetchWallets();
       await fetchTransactions();
       Get.back();
 

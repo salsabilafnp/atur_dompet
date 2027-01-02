@@ -1,11 +1,13 @@
 import 'package:atur_dompet/config/theme/app_theme.dart';
+import 'package:atur_dompet/config/utils/dictionary.dart';
 import 'package:atur_dompet/config/utils/format_helper.dart';
 import 'package:atur_dompet/core/components/custom_appbar.dart';
+import 'package:atur_dompet/core/components/scroll_to_top.dart';
 import 'package:atur_dompet/core/models/transaction_log.dart';
 import 'package:atur_dompet/modules/transactions/controllers/transaction_log_controller.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 
 class TransactionLogPage extends StatelessWidget {
   final String? transactionId;
@@ -43,17 +45,18 @@ class TransactionLogPage extends StatelessWidget {
           );
         }
 
-        return RefreshIndicator(
-          color: Colors.black,
-          onRefresh: controller.fetchLogs,
-          child: ListView.builder(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.all(12),
-            itemCount: controller.logs.length,
-            itemBuilder: (context, index) {
-              final log = controller.logs[index];
-              return _LogCard(log: log, controller: controller);
-            },
+        return ScrollToTop(
+          builder: (scrollController) => RefreshIndicator(
+            color: Colors.black,
+            onRefresh: controller.fetchLogs,
+            child: ListView.builder(
+              controller: scrollController,
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.all(12),
+              itemCount: controller.logs.length,
+              itemBuilder: (context, index) =>
+                  _LogCard(log: controller.logs[index], controller: controller),
+            ),
           ),
         );
       }),
@@ -83,13 +86,13 @@ class _LogCard extends StatelessWidget {
   String get _actionLabel {
     switch (log.action) {
       case 'create':
-        return 'DIBUAT';
+        return Dictionary.created;
       case 'update':
-        return 'DIUBAH';
+        return Dictionary.updated;
       case 'delete':
-        return 'DIHAPUS';
+        return Dictionary.deleted;
       case 'rollback':
-        return 'ROLLBACK';
+        return Dictionary.rollback;
       default:
         return log.action.toUpperCase();
     }
@@ -138,13 +141,14 @@ class _LogCard extends StatelessWidget {
                 ),
               ],
             ),
+
             const SizedBox(height: 6),
             Text(
-              dateFormat.format(log.createdAt),
+              dateFormat.format(log.createdAt.toLocal()),
               style: const TextStyle(fontSize: 12, color: Colors.grey),
             ),
-            const SizedBox(height: 10),
 
+            const SizedBox(height: 10),
             // Perbandingan nilai lama vs baru
             if (log.oldValue != null || log.newValue != null)
               _buildDiff(context),
@@ -195,16 +199,17 @@ class _LogCard extends StatelessWidget {
       dynamic oldVal,
       dynamic newVal, {
       bool isAmount = false,
+      String Function(String)? text,
     }) {
       if (oldVal == newVal) return;
 
       String fmt(dynamic v) {
-        if (v == null) return '-';
+        if (v == null || v.toString().isEmpty) return '-';
         if (isAmount) {
           final num amt = v is num ? v : num.tryParse(v.toString()) ?? 0;
           return FormatHelper.currencyFormatter.format(amt);
         }
-        return v.toString();
+        return text?.call(v.toString()) ?? v.toString();
       }
 
       rows.add(
@@ -213,8 +218,8 @@ class _LogCard extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SizedBox(
-                width: 70,
+              Expanded(
+                flex: 1,
                 child: Text(
                   label,
                   style: const TextStyle(
@@ -224,6 +229,7 @@ class _LogCard extends StatelessWidget {
                 ),
               ),
               Expanded(
+                flex: 4,
                 child: Wrap(
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
@@ -268,16 +274,42 @@ class _LogCard extends StatelessWidget {
 
     addRow('Judul', old?['title'], neu?['title']);
     addRow('Nominal', old?['amount'], neu?['amount'], isAmount: true);
-    addRow('Jenis', old?['type'], neu?['type']);
-    addRow('Dompet sumber', old?['wallet_id'], neu?['wallet_id']);
+    String wallet(String id) =>
+        controller.walletNames[id] ?? 'Dompet tidak ditemukan';
+    String category(String id) =>
+        controller.categoryNames[id] ?? 'Kategori tidak ditemukan';
+    String type(String value) => switch (value) {
+      'income' => 'Pemasukan',
+      'expense' => 'Pengeluaran',
+      'transfer' => 'Transfer',
+      _ => value,
+    };
+    String date(String value) {
+      final parsed = DateTime.tryParse(value);
+      return parsed == null ? value : DateFormat('dd MMM yyyy').format(parsed);
+    }
+
+    addRow('Jenis', old?['type'], neu?['type'], text: type);
+    addRow('Dompet sumber', old?['wallet_id'], neu?['wallet_id'], text: wallet);
     addRow(
       'Dompet tujuan',
       old?['destination_wallet_id'],
       neu?['destination_wallet_id'],
+      text: wallet,
     );
-    addRow('Kategori', old?['category_id'], neu?['category_id']);
+    addRow(
+      'Kategori',
+      old?['category_id'],
+      neu?['category_id'],
+      text: category,
+    );
     addRow('Catatan', old?['note'], neu?['note']);
-    addRow('Tanggal', old?['transaction_date'], neu?['transaction_date']);
+    addRow(
+      'Tanggal',
+      old?['transaction_date'],
+      neu?['transaction_date'],
+      text: date,
+    );
 
     if (rows.isEmpty) {
       return const Text(

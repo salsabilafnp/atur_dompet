@@ -109,6 +109,7 @@ class Dictionary {
 
   // Filter
   static const String filter = 'Filter Transactions';
+  static const String resetFilter = 'Reset Filter';
   static const String applyFilter = 'Apply Filter';
   static const String filterByDate = 'Filter By Date';
   static const String today = 'Today';
@@ -167,6 +168,12 @@ class Dictionary {
   static const String savings = 'Savings';
   static const String transfer = 'Transfer';
   static const String topUp = 'Top Up';
+  static const String toTop = 'Scroll to Top';
+  // Logs
+  static const String created = 'Created';
+  static const String updated = 'Updated';
+  static const String deleted = 'Deleted';
+  static const String rollback = 'Rollback';
   // Record Trx
   static const String addTransaction = 'Add Transaction';
   static const String editTransaction = 'Edit Transaction';

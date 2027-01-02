@@ -3,6 +3,7 @@ import 'package:atur_dompet/config/utils/enum.dart';
 import 'package:atur_dompet/config/utils/route.dart';
 import 'package:atur_dompet/core/components/app_bottom_sheet.dart';
 import 'package:atur_dompet/core/components/custom_appbar.dart';
+import 'package:atur_dompet/core/components/scroll_to_top.dart';
 import 'package:atur_dompet/core/components/transaction_row.dart';
 import 'package:atur_dompet/modules/transactions/controllers/transaction_controller.dart';
 import 'package:get/get.dart';
@@ -24,187 +25,186 @@ class TransactionsPage extends GetView<TransactionController> {
               Get.toNamed(RouteNames.category);
             },
           ),
+          SizedBox(width: 8),
         ],
       ),
-      body: Column(
-        children: [
-          // 1. SEARCH BAR & FILTERS
-          Padding(
-            padding: const EdgeInsets.all(12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+      body: Container(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // 1. SEARCH BAR & FILTERS
+            Row(
               children: [
-                Row(
-                  children: [
-                    // Search Input
-                    Expanded(
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          border: Border.all(color: Colors.black, width: 1),
-                        ),
-                        child: TextField(
-                          controller: controller.searchTextController,
-                          onChanged: controller.setSearchQuery,
-                          decoration: InputDecoration(
-                            hintText: Dictionary.searchTransaction,
-                            prefixIcon: const Icon(
-                              Icons.search,
-                              color: Colors.black,
-                            ),
-                            suffixIcon: Obx(
-                              () => controller.searchQuery.value.isEmpty
-                                  ? const SizedBox.shrink()
-                                  : IconButton(
-                                      tooltip: Dictionary.clearBtn,
-                                      icon: const Icon(Icons.clear),
-                                      onPressed: controller.clearSearchQuery,
-                                    ),
-                            ),
-                            contentPadding: const EdgeInsets.symmetric(
-                              vertical: 15,
-                            ),
-                          ),
-                        ),
+                // Search Input
+                Expanded(
+                  child: TextField(
+                    controller: controller.searchTextController,
+                    onChanged: controller.setSearchQuery,
+                    decoration: InputDecoration(
+                      hintText: Dictionary.searchTransaction,
+                      prefixIcon: const Icon(Icons.search, color: Colors.black),
+                      suffixIcon: Obx(
+                        () => controller.searchQuery.value.isEmpty
+                            ? const SizedBox.shrink()
+                            : IconButton(
+                                tooltip: Dictionary.clearBtn,
+                                icon: const Icon(Icons.clear),
+                                onPressed: controller.clearSearchQuery,
+                              ),
                       ),
                     ),
-                    const SizedBox(width: 10),
-
-                    // Dropdown Filter Date
-                    InkWell(
-                      onTap: () => _showFilterPopup(context),
-                      child: Container(
-                        padding: const EdgeInsets.all(10),
-                        decoration: BoxDecoration(
-                          color: Colors.black,
-                          border: Border.all(color: Colors.black, width: 2),
-                        ),
-                        child: Icon(
-                          Icons.filter_list,
-                          size: 25,
-                          color: Colors.white,
-                        ),
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(width: 10),
 
-                // Filter Buttons
-                Obx(
-                  () => Row(
-                    children: [
-                      _buildFilterBtn(Dictionary.all),
-                      const SizedBox(width: 10),
-                      _buildFilterBtn(Dictionary.expense),
-                      const SizedBox(width: 10),
-                      _buildFilterBtn(Dictionary.income),
-                      const SizedBox(width: 10),
-                      _buildFilterBtn(Dictionary.transfer),
-                    ],
+                // Dropdown Filter Date
+                InkWell(
+                  onTap: () => _showFilterPopup(context),
+                  child: Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: Colors.black,
+                      border: Border.all(color: Colors.black, width: 2),
+                    ),
+                    child: Icon(
+                      Icons.filter_list,
+                      size: 25,
+                      color: Colors.white,
+                    ),
                   ),
                 ),
               ],
             ),
-          ),
+            const SizedBox(height: 10),
 
-          // 2. TRANSACTIONS LIST
-          Expanded(
-            child: Obx(() {
-              if (controller.isLoading.value &&
-                  controller.allTransactions.isEmpty) {
-                return const Center(
-                  child: CircularProgressIndicator(color: Colors.black),
-                );
-              }
+            // Filter Buttons
+            Obx(
+              () => Row(
+                children: [
+                  _buildFilterBtn(Dictionary.all),
+                  const SizedBox(width: 8),
+                  _buildFilterBtn(Dictionary.expense),
+                  const SizedBox(width: 8),
+                  _buildFilterBtn(Dictionary.income),
+                  const SizedBox(width: 8),
+                  _buildFilterBtn(Dictionary.transfer),
+                ],
+              ),
+            ),
+            SizedBox(height: 12),
 
-              final groups = controller.groupedTransactions;
+            // 2. TRANSACTIONS LIST
+            Expanded(
+              child: Obx(() {
+                if (controller.isLoading.value &&
+                    controller.allTransactions.isEmpty) {
+                  return const Center(
+                    child: CircularProgressIndicator(color: Colors.black),
+                  );
+                }
 
-              if (groups.isEmpty) {
-                return const Center(child: Text(Dictionary.noTransaction));
-              }
+                final groups = controller.groupedTransactions;
+                final categories = controller.allCategories;
 
-              return RefreshIndicator(
-                color: Colors.black,
-                onRefresh: () async {
-                  await controller.fetchTransactions();
-                },
-                child: groups.isEmpty
-                    ? Center(
-                        child: Column(
+                if (groups.isEmpty) {
+                  return Center(child: Text(Dictionary.noTransaction));
+                }
+
+                if (categories.isEmpty) {
+                  return Column(
+                    children: [
+                      SizedBox(height: 12),
+                      const Text(Dictionary.noCategory),
+
+                      SizedBox(height: 12),
+                      SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton.icon(
+                          onPressed: () => Get.toNamed(RouteNames.category),
+                          icon: const Icon(Icons.category_outlined),
+                          label: Text(
+                            Dictionary.manageCategories.toUpperCase(),
+                          ),
+                        ),
+                      ),
+                    ],
+                  );
+                }
+
+                return ScrollToTop(
+                  builder: (scrollController) => RefreshIndicator(
+                    color: Colors.black,
+                    onRefresh: controller.fetchTransactions,
+                    child: ListView.builder(
+                      controller: scrollController,
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      itemCount: groups.keys.length,
+                      itemBuilder: (context, index) {
+                        final dateKey = groups.keys.elementAt(index);
+                        final trxs = groups[dateKey]!;
+
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(Dictionary.noTransaction),
-                            SizedBox(
-                              width: double.infinity,
-                              child: ElevatedButton.icon(
-                                onPressed: () =>
-                                    Get.toNamed(RouteNames.category),
-                                icon: const Icon(Icons.category_outlined),
-                                label: Text(
-                                  Dictionary.manageCategories.toUpperCase(),
+                            // Group Header
+                            Container(
+                              decoration: const BoxDecoration(
+                                border: Border(
+                                  bottom: BorderSide(
+                                    color: Colors.black,
+                                    width: 3,
+                                  ),
                                 ),
+                              ),
+                              padding: const EdgeInsets.only(bottom: 5),
+                              margin: const EdgeInsets.only(bottom: 8),
+                              child: Text(
+                                dateKey.toUpperCase(),
+                                style: Theme.of(
+                                  context,
+                                ).textTheme.headlineSmall,
+                              ),
+                            ),
+
+                            // Group List Box
+                            Container(
+                              margin: const EdgeInsets.only(bottom: 12),
+                              child: LayoutBuilder(
+                                builder: (context, constraints) {
+                                  const spacing = 8.0;
+                                  final columns = constraints.maxWidth >= 720
+                                      ? 2
+                                      : 1;
+                                  final width =
+                                      (constraints.maxWidth -
+                                          spacing * (columns - 1)) /
+                                      columns;
+
+                                  return Wrap(
+                                    spacing: spacing,
+                                    runSpacing: spacing / 2,
+                                    children: [
+                                      for (final trx in trxs)
+                                        SizedBox(
+                                          width: width,
+                                          child: TransactionRow(trx: trx),
+                                        ),
+                                    ],
+                                  );
+                                },
                               ),
                             ),
                           ],
-                        ),
-                      )
-                    : ListView.builder(
-                        physics: const AlwaysScrollableScrollPhysics(),
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
-                        itemCount: groups.keys.length,
-                        itemBuilder: (context, index) {
-                          final dateKey = groups.keys.elementAt(index);
-                          final trxs = groups[dateKey]!;
-
-                          return Padding(
-                            padding: const EdgeInsets.only(bottom: 12),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                // Group Header
-                                Container(
-                                  decoration: const BoxDecoration(
-                                    border: Border(
-                                      bottom: BorderSide(
-                                        color: Colors.black,
-                                        width: 3,
-                                      ),
-                                    ),
-                                  ),
-                                  padding: const EdgeInsets.only(bottom: 5),
-                                  margin: const EdgeInsets.only(bottom: 8),
-                                  child: Text(
-                                    dateKey.toUpperCase(),
-                                    style: Theme.of(
-                                      context,
-                                    ).textTheme.headlineSmall,
-                                  ),
-                                ),
-
-                                // Group List Box
-                                Container(
-                                  decoration: BoxDecoration(
-                                    color: Colors.white,
-                                    border: Border.all(
-                                      color: Colors.black,
-                                      width: 2,
-                                    ),
-                                  ),
-                                  child: Column(
-                                    children: trxs.asMap().entries.map((entry) {
-                                      return TransactionRow(trx: entry.value);
-                                    }).toList(),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          );
-                        },
-                      ),
-              );
-            }),
-          ),
-        ],
+                        );
+                      },
+                    ),
+                  ),
+                );
+              }),
+            ),
+          ],
+        ),
       ),
       floatingActionButton: Container(
         decoration: BoxDecoration(
@@ -257,7 +257,7 @@ class TransactionsPage extends GetView<TransactionController> {
             Dictionary.filter,
             style: Theme.of(context).textTheme.headlineMedium,
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 16),
 
           // DATE
           Text(
@@ -322,7 +322,7 @@ class TransactionsPage extends GetView<TransactionController> {
               ],
             ),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 16),
 
           // CATEGORY
           Text(
@@ -372,8 +372,26 @@ class TransactionsPage extends GetView<TransactionController> {
               ],
             );
           }),
-          const SizedBox(height: 20),
+          const SizedBox(height: 16),
 
+          // Reset Filter
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton(
+              style: ElevatedButton.styleFrom(backgroundColor: Colors.white),
+              onPressed: () {
+                controller.resetFilters();
+                Get.back();
+              },
+              child: const Text(
+                Dictionary.resetFilter,
+                style: TextStyle(color: Colors.black),
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+
+          // Apply Filter
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(

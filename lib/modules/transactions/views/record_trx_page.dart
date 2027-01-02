@@ -2,14 +2,16 @@ import 'package:atur_dompet/config/utils/category_helper.dart';
 import 'package:atur_dompet/config/utils/currency_input_formatter.dart';
 import 'package:atur_dompet/config/utils/dictionary.dart';
 import 'package:atur_dompet/config/utils/enum.dart';
+import 'package:atur_dompet/config/utils/format_helper.dart';
 import 'package:atur_dompet/core/components/custom_appbar.dart';
 import 'package:atur_dompet/core/components/section_tab.dart';
 import 'package:atur_dompet/core/models/transaction.dart';
 import 'package:atur_dompet/modules/transactions/controllers/transaction_controller.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:atur_dompet/modules/wallets/controllers/wallet_controller.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 
 class RecordTransactionPage extends StatelessWidget {
   final TransactionController controller = Get.find<TransactionController>();
@@ -87,6 +89,9 @@ class RecordTransactionPage extends StatelessWidget {
                     }
                   }),
                   const SizedBox(height: 12),
+
+                  // Pratinjau saldo dompet
+                  _buildBalancePreview(),
 
                   // Date Section
                   _buildDatePicker(context),
@@ -414,6 +419,64 @@ class RecordTransactionPage extends StatelessWidget {
             },
           ),
         ),
+      );
+    });
+  }
+
+  // BALANCE PREVIEW
+  Widget _buildBalancePreview() {
+    return Obx(() {
+      // Semua nilai reaktif dibaca di sini agar Obx ikut memperbarui
+      final walletC = Get.find<WalletController>();
+      final wallets = [...walletC.mainWallets, ...walletC.savingsWallets];
+      controller.formType.value;
+      controller.selectedWalletId.value;
+      controller.selectedDestinationWalletId.value;
+      if (controller.isLoading.value) return const SizedBox.shrink();
+
+      return ListenableBuilder(
+        listenable: controller.amountController,
+        builder: (context, _) {
+          final digits = controller.amountController.text.replaceAll(
+            RegExp(r'[^0-9]'),
+            '',
+          );
+          final changes = controller.balanceChanges(
+            double.tryParse(digits) ?? 0,
+          );
+          final affected = wallets
+              .where((w) => (changes[w.id] ?? 0) != 0)
+              .toList();
+          if (affected.isEmpty) return const SizedBox.shrink();
+
+          return Container(
+            width: double.infinity,
+            margin: const EdgeInsets.only(bottom: 12),
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              border: Border.all(color: Colors.black, width: 2),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'SALDO SETELAH DISIMPAN',
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
+                for (final wallet in affected)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Text(
+                      '${wallet.name}: '
+                      '${FormatHelper.currencyFormatter.format(wallet.balance)} → '
+                      '${FormatHelper.currencyFormatter.format(wallet.balance + changes[wallet.id]!)}',
+                    ),
+                  ),
+              ],
+            ),
+          );
+        },
       );
     });
   }
