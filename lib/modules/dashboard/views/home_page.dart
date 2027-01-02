@@ -7,8 +7,8 @@ import 'package:atur_dompet/core/components/chart/bar_chart.dart';
 import 'package:atur_dompet/core/components/custom_appbar.dart';
 import 'package:atur_dompet/core/models/category_transaction.dart';
 import 'package:atur_dompet/modules/dashboard/controllers/home_controller.dart';
-import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:material_ui/material_ui.dart';
 
 class HomePage extends GetView<HomeController> {
   const HomePage({super.key});

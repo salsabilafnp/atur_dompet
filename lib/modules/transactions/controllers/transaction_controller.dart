@@ -9,7 +9,7 @@ import 'package:atur_dompet/core/models/wallet.dart';
 import 'package:atur_dompet/core/repositories/transaction_repository.dart';
 import 'package:atur_dompet/modules/categories/controllers/category_controller.dart';
 import 'package:atur_dompet/modules/wallets/controllers/wallet_controller.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 

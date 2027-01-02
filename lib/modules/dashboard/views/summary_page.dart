@@ -4,12 +4,12 @@ import 'package:atur_dompet/config/utils/dictionary.dart';
 import 'package:atur_dompet/config/utils/format_helper.dart';
 import 'package:atur_dompet/config/utils/route.dart';
 import 'package:atur_dompet/core/components/chart/category_table.dart';
-import 'package:atur_dompet/core/components/custom_appbar.dart';
 import 'package:atur_dompet/core/components/chart/monthly_trend_chart.dart';
 import 'package:atur_dompet/core/components/chart/pie_chart_distribution.dart';
+import 'package:atur_dompet/core/components/custom_appbar.dart';
 import 'package:atur_dompet/modules/dashboard/controllers/home_controller.dart';
 import 'package:atur_dompet/modules/dashboard/views/components/month_navigator.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 

@@ -6,7 +6,7 @@ import 'package:atur_dompet/core/components/custom_appbar.dart';
 import 'package:atur_dompet/core/components/section_tab.dart';
 import 'package:atur_dompet/core/models/transaction.dart';
 import 'package:atur_dompet/modules/transactions/controllers/transaction_controller.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';

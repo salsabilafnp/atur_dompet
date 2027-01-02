@@ -5,8 +5,8 @@ import 'package:atur_dompet/core/components/app_bottom_sheet.dart';
 import 'package:atur_dompet/core/components/custom_appbar.dart';
 import 'package:atur_dompet/core/components/transaction_row.dart';
 import 'package:atur_dompet/modules/transactions/controllers/transaction_controller.dart';
-import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:material_ui/material_ui.dart';
 
 class TransactionsPage extends GetView<TransactionController> {
   const TransactionsPage({super.key});
@@ -346,7 +346,7 @@ class TransactionsPage extends GetView<TransactionController> {
                   }
 
                   return _buildChipFilter(
-                    cat.name.capitalizeFirst ?? cat.name,
+                  cat.name.capitalizeFirst,
                     controller.selectedCategoryFilter.value == cat.id,
                     () => controller.setCategoryFilter(cat.id),
                     borderColor: customBorderColor,

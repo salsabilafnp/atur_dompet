@@ -7,7 +7,7 @@ import 'package:atur_dompet/modules/transactions/controllers/transaction_control
 import 'package:atur_dompet/modules/wallets/controllers/wallet_controller.dart';
 import 'package:atur_dompet/modules/wallets/views/components/wallet_form_sheet.dart';
 import 'package:atur_dompet/modules/wallets/views/components/wallet_hero_card.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 

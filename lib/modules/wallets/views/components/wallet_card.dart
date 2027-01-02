@@ -3,7 +3,7 @@ import 'package:atur_dompet/config/utils/category_helper.dart';
 import 'package:atur_dompet/config/utils/dictionary.dart';
 import 'package:atur_dompet/config/utils/format_helper.dart';
 import 'package:atur_dompet/core/models/wallet.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class WalletCard extends StatelessWidget {
   final Wallet wallet;

@@ -7,7 +7,7 @@ import 'package:atur_dompet/core/components/custom_notification.dart';
 import 'package:atur_dompet/core/models/user_profile.dart';
 import 'package:atur_dompet/core/repositories/auth_repository.dart';
 import 'package:atur_dompet/core/repositories/reminder_repository.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 

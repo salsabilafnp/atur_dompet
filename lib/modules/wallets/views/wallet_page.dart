@@ -8,7 +8,7 @@ import 'package:atur_dompet/modules/wallets/controllers/wallet_controller.dart';
 import 'package:atur_dompet/modules/wallets/views/components/wallet_card.dart';
 import 'package:atur_dompet/modules/wallets/views/components/wallet_form_sheet.dart';
 import 'package:atur_dompet/modules/wallets/views/components/wallet_summary_card.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 
 class WalletsPage extends StatefulWidget {
@@ -177,7 +177,7 @@ class _WalletsPageState extends State<WalletsPage>
           else
             LayoutBuilder(
               builder: (context, constraints) {
-                final isTwoColumns = constraints.maxWidth >= 600;
+                final isTwoColumns = constraints.maxWidth >= 720;
                 if (!isTwoColumns) {
                   return Column(
                     children: wallets

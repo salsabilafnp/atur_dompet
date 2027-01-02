@@ -3,7 +3,7 @@ import 'package:atur_dompet/config/utils/format_helper.dart';
 import 'package:atur_dompet/core/components/custom_appbar.dart';
 import 'package:atur_dompet/core/models/transaction_log.dart';
 import 'package:atur_dompet/modules/transactions/controllers/transaction_log_controller.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 

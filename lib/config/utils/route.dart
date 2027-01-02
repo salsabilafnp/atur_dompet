@@ -1,3 +1,5 @@
+import 'package:atur_dompet/config/utils/bindings_builder.dart';
+import 'package:atur_dompet/config/utils/sub_page.dart';
 import 'package:atur_dompet/core/components/navbar/main_screen.dart';
 import 'package:atur_dompet/core/models/wallet.dart';
 import 'package:atur_dompet/modules/auth/controller/splash_controller.dart';
@@ -52,15 +54,23 @@ class RouteNames {
 
 class Routes {
   static final pages = [
+    // Splash Screen
     GetPage(
       name: RouteNames.initial,
-      page: () => const SplashScreen(),
+      page: () => SplashScreen(),
       binding: BindingsBuilder(() {
         Get.put(SplashController());
       }),
     ),
+    // Auth
     GetPage(name: RouteNames.login, page: () => LoginPage()),
     GetPage(name: RouteNames.register, page: () => RegisterPage()),
+    GetPage(name: RouteNames.profile, page: () => ProfilePage()),
+    GetPage(
+      name: RouteNames.resetPassword,
+      page: () => const ResetPasswordPage(),
+    ),
+    // Main Screen
     GetPage(
       name: RouteNames.home,
       page: () => MainScreen(),
@@ -72,21 +82,18 @@ class Routes {
         Get.put(HomeController());
       }),
     ),
-    GetPage(name: RouteNames.profile, page: () => ProfilePage()),
-    GetPage(
-      name: RouteNames.resetPassword,
-      page: () => const ResetPasswordPage(),
-    ),
+    // Reminders
     GetPage(
       name: RouteNames.reminders,
-      page: () => const ReminderPage(),
+      page: () => SubPage(builder: () => const ReminderPage()),
       binding: BindingsBuilder(() {
         Get.put(ReminderController());
       }),
     ),
+    // Summary
     GetPage(
       name: RouteNames.summary,
-      page: () => const SummaryPage(),
+      page: () => SubPage(builder: () => const SummaryPage()),
       binding: BindingsBuilder(() {
         if (!Get.isRegistered<WalletController>()) {
           Get.put(WalletController());
@@ -102,9 +109,10 @@ class Routes {
         }
       }),
     ),
+    // Wallets
     GetPage(
       name: RouteNames.budgetSetting,
-      page: () => const BudgetSettingPage(),
+      page: () => SubPage(builder: () => const BudgetSettingPage()),
       binding: BindingsBuilder(() {
         if (!Get.isRegistered<CategoryController>()) {
           Get.put(CategoryController());
@@ -112,18 +120,10 @@ class Routes {
       }),
     ),
     GetPage(
-      name: RouteNames.transactionLogs,
-      page: () {
-        final arguments = Get.arguments as Map<String, dynamic>?;
-        return TransactionLogPage(
-          transactionId: arguments?['transactionId'] as String?,
-          title: arguments?['title'] as String?,
-        );
-      },
-    ),
-    GetPage(
       name: RouteNames.walletDetail,
-      page: () => WalletDetailPage(wallet: Get.arguments as Wallet),
+      page: () => SubPage(
+        builder: () => WalletDetailPage(wallet: Get.arguments as Wallet),
+      ),
       binding: BindingsBuilder(() {
         if (!Get.isRegistered<WalletController>()) {
           Get.put(WalletController());
@@ -136,41 +136,32 @@ class Routes {
         }
       }),
     ),
+    // Transactions
     GetPage(
       name: RouteNames.addTransaction,
-      page: () => RecordTransactionPage(),
+      page: () => SubPage(builder: () => RecordTransactionPage()),
     ),
     GetPage(
       name: RouteNames.editTransaction,
-      page: () => RecordTransactionPage(),
+      page: () => SubPage(builder: () => RecordTransactionPage()),
     ),
-    // GetPage(
-    //   name: RouteNames.transactionDetail,
-    //   page: () => TransactionDetailScreen(),
-    // ),
+    GetPage(
+      name: RouteNames.transactionLogs,
+      page: () {
+        final arguments = Get.arguments as Map<String, dynamic>?;
+        return TransactionLogPage(
+          transactionId: arguments?['transactionId'] as String?,
+          title: arguments?['title'] as String?,
+        );
+      },
+    ),
+    // Categories
     GetPage(
       name: RouteNames.category,
-      page: () => CategoryPage(),
+      page: () => SubPage(builder: () => CategoryPage()),
       binding: BindingsBuilder(() {
         Get.put(CategoryController());
       }),
     ),
-
-    // GetPage(
-    //   name: RouteNames.addCategory,
-    //   page: () => AddCategoryScreen(),
-    // ),
-    // GetPage(
-    //   name: RouteNames.editCategory,
-    //   page: () => EditCategoryScreen(),
-    // ),
-    // GetPage(
-    //   name: RouteNames.addWallet,
-    //   page: () => AddWalletScreen(),
-    // ),
-    // GetPage(
-    //   name: RouteNames.editWallet,
-    //   page: () => EditWalletScreen(),
-    // ),
   ];
 }

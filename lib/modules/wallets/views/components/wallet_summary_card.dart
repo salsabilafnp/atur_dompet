@@ -1,7 +1,7 @@
 import 'package:atur_dompet/config/theme/app_theme.dart';
 import 'package:atur_dompet/config/utils/dictionary.dart';
 import 'package:atur_dompet/config/utils/format_helper.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class WalletSummaryCard extends StatelessWidget {
   final String label;
@@ -34,7 +34,7 @@ class WalletSummaryCard extends StatelessWidget {
       ),
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final isWide = constraints.maxWidth >= 520;
+          final isTablet = constraints.maxWidth >= 720;
 
           final infoSection = Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -75,7 +75,7 @@ class WalletSummaryCard extends StatelessWidget {
                 child: Text(
                   FormatHelper.currencyFormatter.format(totalBalance),
                   style: AppTheme.monoTextStyle(
-                    fontSize: isWide ? 42 : 34,
+                    fontSize: isTablet ? 42 : 34,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -96,7 +96,7 @@ class WalletSummaryCard extends StatelessWidget {
             label: Text((actionLabel ?? Dictionary.transfer).toUpperCase()),
           );
 
-          if (isWide) {
+          if (isTablet) {
             return Row(
               children: [
                 Expanded(child: infoSection),

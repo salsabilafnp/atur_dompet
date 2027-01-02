@@ -1,12 +1,12 @@
-import 'package:atur_dompet/config/theme/theme_controller.dart';
+import 'package:atur_dompet/config/theme/app_theme.dart';
 import 'package:atur_dompet/config/utils/dictionary.dart';
 import 'package:atur_dompet/config/utils/route.dart';
 import 'package:atur_dompet/core/repositories/auth_repository.dart';
 import 'package:atur_dompet/core/services/notification_service.dart';
 import 'package:atur_dompet/modules/auth/controller/auth_controller.dart';
-import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 Future<void> main() async {
@@ -27,28 +27,21 @@ Future<void> main() async {
   Get.put(AuthController(authRepo), permanent: true);
 
   await initializeDateFormatting('id_ID', null).then((_) {
-    runApp(MyApp());
+    runApp(const MyApp());
   });
 }
 
 class MyApp extends StatelessWidget {
-  final ThemeController themeController = Get.put(ThemeController());
-
-  MyApp({super.key});
+  const MyApp({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Obx(
-      () => GetMaterialApp(
-        title: Dictionary.appTitle,
-        // translations: Dictionary(),
-        // locale: const Locale('en', 'US'),
-        // fallbackLocale: const Locale('en', 'US'),
-        theme: themeController.currentTheme.value,
-        initialRoute: RouteNames.initial,
-        getPages: Routes.pages,
-        debugShowCheckedModeBanner: false,
-      ),
+    return GetMaterialApp(
+      title: Dictionary.appTitle,
+      theme: AppTheme.lightTheme,
+      initialRoute: RouteNames.initial,
+      getPages: Routes.pages,
+      debugShowCheckedModeBanner: false,
     );
   }
 }

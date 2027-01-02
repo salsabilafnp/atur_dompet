@@ -1,6 +1,6 @@
 import 'package:atur_dompet/config/utils/dictionary.dart';
 import 'package:atur_dompet/modules/auth/controller/splash_controller.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 
 class SplashScreen extends StatelessWidget {

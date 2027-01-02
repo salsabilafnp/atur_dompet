@@ -5,9 +5,9 @@ import 'package:atur_dompet/core/models/reminder.dart';
 import 'package:atur_dompet/core/services/notification_service.dart';
 import 'package:atur_dompet/modules/reminders/controller/reminder_controller.dart';
 import 'package:atur_dompet/modules/reminders/views/reminder_form_page.dart';
-import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ReminderPage extends GetView<ReminderController> {
   const ReminderPage({super.key});

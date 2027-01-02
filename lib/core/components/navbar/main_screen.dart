@@ -4,8 +4,8 @@ import 'package:atur_dompet/modules/auth/views/profile_page.dart';
 import 'package:atur_dompet/modules/dashboard/views/home_page.dart';
 import 'package:atur_dompet/modules/transactions/views/transaction_page.dart';
 import 'package:atur_dompet/modules/wallets/views/wallet_page.dart';
-import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:material_ui/material_ui.dart';
 
 class MainScreen extends StatelessWidget {
   const MainScreen({super.key});

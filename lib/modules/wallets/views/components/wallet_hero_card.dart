@@ -6,7 +6,7 @@ import 'package:atur_dompet/config/utils/format_helper.dart';
 import 'package:atur_dompet/config/utils/route.dart';
 import 'package:atur_dompet/core/components/square_button.dart';
 import 'package:atur_dompet/core/models/wallet.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 
 class WalletHeroCard extends StatelessWidget {
