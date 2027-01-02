@@ -4,7 +4,7 @@ import 'package:atur_dompet/config/utils/route.dart';
 import 'package:atur_dompet/core/components/app_bottom_sheet.dart';
 import 'package:atur_dompet/core/components/custom_appbar.dart';
 import 'package:atur_dompet/core/components/scroll_to_top.dart';
-import 'package:atur_dompet/core/components/transaction_row.dart';
+import 'package:atur_dompet/core/components/transaction_group.dart';
 import 'package:atur_dompet/modules/transactions/controllers/transaction_controller.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
@@ -144,58 +144,9 @@ class TransactionsPage extends GetView<TransactionController> {
                         final dateKey = groups.keys.elementAt(index);
                         final trxs = groups[dateKey]!;
 
-                        return Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            // Group Header
-                            Container(
-                              decoration: const BoxDecoration(
-                                border: Border(
-                                  bottom: BorderSide(
-                                    color: Colors.black,
-                                    width: 3,
-                                  ),
-                                ),
-                              ),
-                              padding: const EdgeInsets.only(bottom: 5),
-                              margin: const EdgeInsets.only(bottom: 8),
-                              child: Text(
-                                dateKey.toUpperCase(),
-                                style: Theme.of(
-                                  context,
-                                ).textTheme.headlineSmall,
-                              ),
-                            ),
-
-                            // Group List Box
-                            Container(
-                              margin: const EdgeInsets.only(bottom: 12),
-                              child: LayoutBuilder(
-                                builder: (context, constraints) {
-                                  const spacing = 8.0;
-                                  final columns = constraints.maxWidth >= 720
-                                      ? 2
-                                      : 1;
-                                  final width =
-                                      (constraints.maxWidth -
-                                          spacing * (columns - 1)) /
-                                      columns;
-
-                                  return Wrap(
-                                    spacing: spacing,
-                                    runSpacing: spacing / 2,
-                                    children: [
-                                      for (final trx in trxs)
-                                        SizedBox(
-                                          width: width,
-                                          child: TransactionRow(trx: trx),
-                                        ),
-                                    ],
-                                  );
-                                },
-                              ),
-                            ),
-                          ],
+                        return TransactionGroup(
+                          title: dateKey,
+                          transactions: trxs,
                         );
                       },
                     ),

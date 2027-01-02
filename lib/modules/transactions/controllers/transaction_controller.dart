@@ -249,17 +249,21 @@ class TransactionController extends GetxController {
   }
 
   // GETTER: Group by Date (TODAY, YESTERDAY, dsb)
-  Map<String, List<Transaction>> get groupedTransactions {
+  // GETTER: Group by Date (TODAY, YESTERDAY, dsb)
+  Map<String, List<Transaction>> get groupedTransactions =>
+      groupByDate(filteredTransactions);
+
+  Map<String, List<Transaction>> groupByDate(List<Transaction> transactions) {
     final Map<String, List<Transaction>> groups = {};
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     final yesterday = today.subtract(const Duration(days: 1));
 
-    for (var trx in filteredTransactions) {
+    for (final trx in transactions) {
       final date = trx.transactionDate;
       final trxDay = DateTime(date.year, date.month, date.day);
 
-      String groupKey;
+      final String groupKey;
       if (trxDay == today) {
         groupKey = FilterRange.today;
       } else if (trxDay == yesterday) {
@@ -268,10 +272,7 @@ class TransactionController extends GetxController {
         groupKey = DateFormat('dd MMM yyyy').format(date).toUpperCase();
       }
 
-      if (!groups.containsKey(groupKey)) {
-        groups[groupKey] = [];
-      }
-      groups[groupKey]!.add(trx);
+      groups.putIfAbsent(groupKey, () => []).add(trx);
     }
 
     return groups;
