@@ -1,3 +1,4 @@
+import 'package:atur_dompet/core/services/home_widget_service.dart';
 import 'package:atur_dompet/config/utils/category_helper.dart';
 import 'package:atur_dompet/config/utils/dictionary.dart';
 import 'package:atur_dompet/config/utils/enum.dart';
@@ -8,6 +9,8 @@ import 'package:atur_dompet/core/models/wallet.dart';
 import 'package:atur_dompet/modules/categories/controllers/category_controller.dart';
 import 'package:atur_dompet/modules/transactions/controllers/transaction_controller.dart';
 import 'package:atur_dompet/modules/wallets/controllers/wallet_controller.dart';
+import 'package:flutter/foundation.dart' show debugPrint;
+import 'package:flutter/widgets.dart' show WidgetsBinding;
 import 'package:get/get.dart';
 
 class MonthlyTotal {
@@ -31,6 +34,43 @@ class HomeController extends GetxController {
   final breakdownTab = true.obs;
   final moneyOutSelected = true.obs;
   final selectedMonth = DateTime(DateTime.now().year, DateTime.now().month).obs;
+
+  @override
+  void onInit() {
+    super.onInit();
+    everAll([
+      walletC.mainWallets,
+      walletC.savingsWallets,
+      trxC.allTransactions,
+      walletC.isLoading,
+      trxC.isLoading,
+    ], (_) => _syncWidget());
+  }
+
+  @override
+  void onReady() {
+    super.onReady();
+    // Data bisa saja sudah termuat sebelum listener di atas terpasang.
+    _syncWidget();
+    // Tunggu transisi halaman selesai sebelum membuka halaman lain.
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => HomeWidgetService.openPending(),
+    );
+  }
+
+  void _syncWidget() {
+    if (walletC.isLoading.value || trxC.isLoading.value) return;
+    // Jangan kirim Rp 0 kalau data belum ada atau gagal dimuat.
+    if (walletC.mainWallets.isEmpty && walletC.savingsWallets.isEmpty) return;
+    debugPrint('Sinkron widget');
+    final now = DateTime.now();
+    HomeWidgetService.update(
+      main: calculateTotalBalance(walletC.mainWallets),
+      savings: calculateTotalBalance(walletC.savingsWallets),
+      income: monthIncome(now),
+      expense: monthExpense(now),
+    );
+  }
 
   void setBreakdownTab(bool value) => breakdownTab.value = value;
   void setMoneySide(bool value) => moneyOutSelected.value = value;

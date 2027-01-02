@@ -1,0 +1,148 @@
+diff --git a/android/app/src/main/AndroidManifest.xml b/android/app/src/main/AndroidManifest.xml
+index cceb8fc..a3b08e9 100644
+--- a/android/app/src/main/AndroidManifest.xml
++++ b/android/app/src/main/AndroidManifest.xml
+@@ -26,6 +26,10 @@
+               android:name="io.flutter.embedding.android.NormalTheme"
+               android:resource="@style/NormalTheme"
+               />
++            <!-- Link ditangani plugin, bukan router bawaan Flutter -->
++            <meta-data
++              android:name="flutter_deeplinking_enabled"
++              android:value="false" />
+             <intent-filter>
+                 <action android:name="android.intent.action.MAIN"/>
+                 <category android:name="android.intent.category.LAUNCHER"/>
+diff --git a/android/app/src/main/kotlin/com/salsabilafnp/atur_dompet/DompetWidgetProvider.kt b/android/app/src/main/kotlin/com/salsabilafnp/atur_dompet/DompetWidgetProvider.kt
+index 937cdef..a7789f0 100644
+--- a/android/app/src/main/kotlin/com/salsabilafnp/atur_dompet/DompetWidgetProvider.kt
++++ b/android/app/src/main/kotlin/com/salsabilafnp/atur_dompet/DompetWidgetProvider.kt
+@@ -17,7 +17,6 @@ class DompetWidgetProvider : HomeWidgetProvider() {
+     ) {
+         appWidgetIds.forEach { id ->
+             val views = RemoteViews(context.packageName, R.layout.dompet_widget).apply {
+-                setTextViewText(R.id.month, widgetData.getString("month", null) ?: "Buka app untuk memuat")
+                 setTextViewText(R.id.main, widgetData.getString("main", null) ?: "Rp -")
+                 setTextViewText(R.id.savings, widgetData.getString("savings", null) ?: "Rp -")
+                 setTextViewText(R.id.income, widgetData.getString("income", null) ?: "Rp -")
+diff --git a/android/app/src/main/res/layout/dompet_widget.xml b/android/app/src/main/res/layout/dompet_widget.xml
+index 6d34c24..ff9bc09 100644
+--- a/android/app/src/main/res/layout/dompet_widget.xml
++++ b/android/app/src/main/res/layout/dompet_widget.xml
+@@ -1,30 +1,29 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+     android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent"
+-    android:orientation="vertical" android:padding="10dp" android:background="@drawable/widget_bg">
+-    <TextView android:layout_width="match_parent" android:id="@+id/month" android:layout_height="wrap_content" android:textSize="11sp" android:textColor="#666666" android:maxLines="1" />
+-    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="4dp" android:baselineAligned="false">
++    android:orientation="vertical" android:padding="6dp" android:background="@drawable/widget_bg">
++    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:baselineAligned="false">
+         <!-- Main & Savings -->
+-        <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginEnd="8dp" android:orientation="vertical" android:gravity="center_vertical" android:paddingHorizontal="10dp" android:background="@drawable/widget_card">
+-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Total Main Wallet" android:textSize="11sp" android:textColor="#666666" android:maxLines="1" />
+-            <TextView android:layout_width="match_parent" android:id="@+id/main" android:layout_height="26dp" android:textColor="#000000" android:textStyle="bold" android:fontFamily="monospace" android:gravity="center_vertical" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="20sp" android:maxLines="1" />
+-            <TextView android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginVertical="4dp" android:background="#61000000" />
+-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Total Savings" android:textSize="11sp" android:textColor="#666666" android:maxLines="1" />
+-            <TextView android:layout_width="match_parent" android:id="@+id/savings" android:layout_height="22dp" android:textColor="#8A000000" android:textStyle="bold" android:fontFamily="monospace" android:gravity="center_vertical" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="16sp" android:maxLines="1" />
++        <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginEnd="8dp" android:orientation="vertical" android:gravity="center_vertical" android:paddingHorizontal="8dp" android:background="@drawable/widget_card">
++            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Total Main Wallet" android:textSize="9sp" android:textColor="#666666" android:maxLines="1" android:includeFontPadding="false" />
++            <TextView android:layout_width="match_parent" android:id="@+id/main" android:layout_height="17dp" android:textColor="#000000" android:textStyle="bold" android:fontFamily="monospace" android:gravity="center_vertical" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8sp" android:autoSizeMaxTextSize="15sp" android:maxLines="1" android:includeFontPadding="false" />
++            <TextView android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginVertical="2dp" android:background="#61000000" />
++            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Total Savings" android:textSize="9sp" android:textColor="#666666" android:maxLines="1" android:includeFontPadding="false" />
++            <TextView android:layout_width="match_parent" android:id="@+id/savings" android:layout_height="14dp" android:textColor="#8A000000" android:textStyle="bold" android:fontFamily="monospace" android:gravity="center_vertical" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8sp" android:autoSizeMaxTextSize="12sp" android:maxLines="1" android:includeFontPadding="false" />
+         </LinearLayout>
+         <!-- Income & Expense -->
+         <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:orientation="vertical">
+-            <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginBottom="6dp" android:orientation="vertical" android:gravity="center_vertical" android:paddingHorizontal="10dp" android:background="@drawable/widget_card">
+-                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Money In" android:textSize="11sp" android:textColor="#666666" android:maxLines="1" />
+-                <TextView android:layout_width="match_parent" android:id="@+id/income" android:layout_height="20dp" android:textColor="#008000" android:textStyle="bold" android:fontFamily="monospace" android:gravity="center_vertical" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="14sp" android:maxLines="1" />
++            <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginBottom="4dp" android:orientation="vertical" android:gravity="center_vertical" android:paddingHorizontal="8dp" android:background="@drawable/widget_card">
++                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Money In" android:textSize="9sp" android:textColor="#666666" android:maxLines="1" android:includeFontPadding="false" />
++                <TextView android:layout_width="match_parent" android:id="@+id/income" android:layout_height="14dp" android:textColor="#008000" android:textStyle="bold" android:fontFamily="monospace" android:gravity="center_vertical" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8sp" android:autoSizeMaxTextSize="12sp" android:maxLines="1" android:includeFontPadding="false" />
+             </LinearLayout>
+-            <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="vertical" android:gravity="center_vertical" android:paddingHorizontal="10dp" android:background="@drawable/widget_card">
+-                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Money Out" android:textSize="11sp" android:textColor="#666666" android:maxLines="1" />
+-                <TextView android:layout_width="match_parent" android:id="@+id/expense" android:layout_height="20dp" android:textColor="#FF0000" android:textStyle="bold" android:fontFamily="monospace" android:gravity="center_vertical" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="14sp" android:maxLines="1" />
++            <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="vertical" android:gravity="center_vertical" android:paddingHorizontal="8dp" android:background="@drawable/widget_card">
++                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Money Out" android:textSize="9sp" android:textColor="#666666" android:maxLines="1" android:includeFontPadding="false" />
++                <TextView android:layout_width="match_parent" android:id="@+id/expense" android:layout_height="14dp" android:textColor="#FF0000" android:textStyle="bold" android:fontFamily="monospace" android:gravity="center_vertical" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8sp" android:autoSizeMaxTextSize="12sp" android:maxLines="1" android:includeFontPadding="false" />
+             </LinearLayout>
+         </LinearLayout>
+     </LinearLayout>
+-    <TextView android:id="@+id/add" android:layout_width="match_parent" android:layout_height="36dp" android:layout_marginTop="8dp"
+-        android:gravity="center" android:text="+ Tambah Transaksi" android:textSize="13sp" android:textStyle="bold"
++    <TextView android:id="@+id/add" android:layout_width="match_parent" android:layout_height="28dp" android:layout_marginTop="4dp"
++        android:gravity="center" android:text="+ Tambah Transaksi" android:textSize="12sp" android:textStyle="bold"
+         android:textColor="#FFFFFF" android:background="@drawable/widget_button" />
+ </LinearLayout>
+diff --git a/android/app/src/main/res/xml/dompet_widget_info.xml b/android/app/src/main/res/xml/dompet_widget_info.xml
+index 186a933..e2d8c93 100644
+--- a/android/app/src/main/res/xml/dompet_widget_info.xml
++++ b/android/app/src/main/res/xml/dompet_widget_info.xml
+@@ -1,7 +1,7 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+-    android:minWidth="250dp" android:minHeight="180dp"
+-    android:targetCellWidth="4" android:targetCellHeight="3"
++    android:minWidth="250dp" android:minHeight="110dp"
++    android:targetCellWidth="4" android:targetCellHeight="2"
+     android:resizeMode="horizontal|vertical"
+     android:updatePeriodMillis="0"
+     android:initialLayout="@layout/dompet_widget"
+diff --git a/lib/core/services/home_widget_service.dart b/lib/core/services/home_widget_service.dart
+index d0cf364..76b7858 100644
+--- a/lib/core/services/home_widget_service.dart
++++ b/lib/core/services/home_widget_service.dart
+@@ -1,5 +1,6 @@
+ import 'package:atur_dompet/config/utils/format_helper.dart';
+ import 'package:atur_dompet/config/utils/route.dart';
++import 'package:atur_dompet/modules/dashboard/controllers/home_controller.dart';
+ import 'package:flutter/foundation.dart';
+ import 'package:get/get.dart';
+ import 'package:home_widget/home_widget.dart';
+@@ -19,8 +20,9 @@ class HomeWidgetService {
+     _listening = true;
+     HomeWidget.widgetClicked.listen((uri) {
+       _pending = uri;
++      debugPrint('Widget diklik: $uri');
+       // Kalau home belum siap, dibuka nanti oleh openPending().
+-      if (Get.currentRoute == RouteNames.home) openPending();
++      if (Get.isRegistered<HomeController>()) openPending();
+     });
+     _pending = await HomeWidget.initiallyLaunchedFromHomeWidget();
+   }
+@@ -28,7 +30,8 @@ class HomeWidgetService {
+   static void openPending() {
+     final uri = _pending;
+     _pending = null;
+-    if (uri?.host == 'add-transaction') {
++    if (uri?.host == 'add-transaction' &&
++        Get.currentRoute != RouteNames.addTransaction) {
+       Get.toNamed(RouteNames.addTransaction);
+     }
+   }
+diff --git a/lib/modules/dashboard/controllers/home_controller.dart b/lib/modules/dashboard/controllers/home_controller.dart
+index 791d68f..7013769 100644
+--- a/lib/modules/dashboard/controllers/home_controller.dart
++++ b/lib/modules/dashboard/controllers/home_controller.dart
+@@ -10,6 +10,7 @@ import 'package:atur_dompet/modules/categories/controllers/category_controller.d
+ import 'package:atur_dompet/modules/transactions/controllers/transaction_controller.dart';
+ import 'package:atur_dompet/modules/wallets/controllers/wallet_controller.dart';
+ import 'package:flutter/foundation.dart' show debugPrint;
++import 'package:flutter/widgets.dart' show WidgetsBinding;
+ import 'package:get/get.dart';
+ 
+ class MonthlyTotal {
+@@ -51,7 +52,10 @@ class HomeController extends GetxController {
+     super.onReady();
+     // Data bisa saja sudah termuat sebelum listener di atas terpasang.
+     _syncWidget();
+-    HomeWidgetService.openPending();
++    // Tunggu transisi halaman selesai sebelum membuka halaman lain.
++    WidgetsBinding.instance.addPostFrameCallback(
++      (_) => HomeWidgetService.openPending(),
++    );
+   }
+ 
+   void _syncWidget() {

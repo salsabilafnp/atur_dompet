@@ -1,3 +1,4 @@
+import 'package:atur_dompet/core/services/home_widget_service.dart';
 import 'dart:async';
 import 'dart:developer';
 
@@ -62,6 +63,7 @@ class AuthController extends GetxController {
         await fetchProfileData(currentUser.value!.id);
       } else {
         userProfile.value = null;
+        await HomeWidgetService.clear();
       }
     });
   }

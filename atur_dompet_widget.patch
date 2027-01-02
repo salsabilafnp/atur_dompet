@@ -1,0 +1,312 @@
+diff --git a/android/app/src/main/AndroidManifest.xml b/android/app/src/main/AndroidManifest.xml
+index 3587de9..cceb8fc 100644
+--- a/android/app/src/main/AndroidManifest.xml
++++ b/android/app/src/main/AndroidManifest.xml
+@@ -30,6 +30,9 @@
+                 <action android:name="android.intent.action.MAIN"/>
+                 <category android:name="android.intent.category.LAUNCHER"/>
+             </intent-filter>
++            <intent-filter>
++                <action android:name="es.antonborri.home_widget.action.LAUNCH" />
++            </intent-filter>
+             <intent-filter android:autoVerify="false">
+                 <action android:name="android.intent.action.VIEW" />
+                 <category android:name="android.intent.category.DEFAULT" />
+@@ -37,6 +40,15 @@
+                 <data android:scheme="aturdompet" android:host="reset-password" />
+             </intent-filter>
+         </activity>
++        <receiver android:name=".DompetWidgetProvider" android:exported="false">
++            <intent-filter>
++                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
++            </intent-filter>
++            <meta-data
++                android:name="android.appwidget.provider"
++                android:resource="@xml/dompet_widget_info" />
++        </receiver>
++
+         <!-- Notifications Setup -->
+         <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" />
+         <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver">
+diff --git a/android/app/src/main/kotlin/com/salsabilafnp/atur_dompet/DompetWidgetProvider.kt b/android/app/src/main/kotlin/com/salsabilafnp/atur_dompet/DompetWidgetProvider.kt
+new file mode 100644
+index 0000000..937cdef
+--- /dev/null
++++ b/android/app/src/main/kotlin/com/salsabilafnp/atur_dompet/DompetWidgetProvider.kt
+@@ -0,0 +1,33 @@
++package com.salsabilafnp.atur_dompet
++
++import android.appwidget.AppWidgetManager
++import android.content.Context
++import android.content.SharedPreferences
++import android.net.Uri
++import android.widget.RemoteViews
++import es.antonborri.home_widget.HomeWidgetLaunchIntent
++import es.antonborri.home_widget.HomeWidgetProvider
++
++class DompetWidgetProvider : HomeWidgetProvider() {
++    override fun onUpdate(
++        context: Context,
++        appWidgetManager: AppWidgetManager,
++        appWidgetIds: IntArray,
++        widgetData: SharedPreferences,
++    ) {
++        appWidgetIds.forEach { id ->
++            val views = RemoteViews(context.packageName, R.layout.dompet_widget).apply {
++                setTextViewText(R.id.month, widgetData.getString("month", null) ?: "Buka app untuk memuat")
++                setTextViewText(R.id.main, widgetData.getString("main", null) ?: "Rp -")
++                setTextViewText(R.id.savings, widgetData.getString("savings", null) ?: "Rp -")
++                setTextViewText(R.id.income, widgetData.getString("income", null) ?: "Rp -")
++                setTextViewText(R.id.expense, widgetData.getString("expense", null) ?: "Rp -")
++                setOnClickPendingIntent(R.id.root, HomeWidgetLaunchIntent.getActivity(
++                    context, MainActivity::class.java))
++                setOnClickPendingIntent(R.id.add, HomeWidgetLaunchIntent.getActivity(
++                    context, MainActivity::class.java, Uri.parse("aturdompet://add-transaction")))
++            }
++            appWidgetManager.updateAppWidget(id, views)
++        }
++    }
++}
+diff --git a/android/app/src/main/res/drawable/widget_bg.xml b/android/app/src/main/res/drawable/widget_bg.xml
+new file mode 100644
+index 0000000..0ac4682
+--- /dev/null
++++ b/android/app/src/main/res/drawable/widget_bg.xml
+@@ -0,0 +1,4 @@
++<shape xmlns:android="http://schemas.android.com/apk/res/android">
++    <solid android:color="#FFFFFF" />
++    <corners android:radius="20dp" />
++</shape>
+diff --git a/android/app/src/main/res/drawable/widget_button.xml b/android/app/src/main/res/drawable/widget_button.xml
+new file mode 100644
+index 0000000..19890d5
+--- /dev/null
++++ b/android/app/src/main/res/drawable/widget_button.xml
+@@ -0,0 +1,4 @@
++<shape xmlns:android="http://schemas.android.com/apk/res/android">
++    <solid android:color="#000000" />
++    <corners android:radius="24dp" />
++</shape>
+diff --git a/android/app/src/main/res/drawable/widget_card.xml b/android/app/src/main/res/drawable/widget_card.xml
+new file mode 100644
+index 0000000..1ba1065
+--- /dev/null
++++ b/android/app/src/main/res/drawable/widget_card.xml
+@@ -0,0 +1,5 @@
++<shape xmlns:android="http://schemas.android.com/apk/res/android">
++    <solid android:color="#FFFFFF" />
++    <stroke android:width="1dp" android:color="#CCCCCC" />
++    <corners android:radius="10dp" />
++</shape>
+diff --git a/android/app/src/main/res/layout/dompet_widget.xml b/android/app/src/main/res/layout/dompet_widget.xml
+new file mode 100644
+index 0000000..6d34c24
+--- /dev/null
++++ b/android/app/src/main/res/layout/dompet_widget.xml
+@@ -0,0 +1,30 @@
++<?xml version="1.0" encoding="utf-8"?>
++<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
++    android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent"
++    android:orientation="vertical" android:padding="10dp" android:background="@drawable/widget_bg">
++    <TextView android:layout_width="match_parent" android:id="@+id/month" android:layout_height="wrap_content" android:textSize="11sp" android:textColor="#666666" android:maxLines="1" />
++    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="4dp" android:baselineAligned="false">
++        <!-- Main & Savings -->
++        <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginEnd="8dp" android:orientation="vertical" android:gravity="center_vertical" android:paddingHorizontal="10dp" android:background="@drawable/widget_card">
++            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Total Main Wallet" android:textSize="11sp" android:textColor="#666666" android:maxLines="1" />
++            <TextView android:layout_width="match_parent" android:id="@+id/main" android:layout_height="26dp" android:textColor="#000000" android:textStyle="bold" android:fontFamily="monospace" android:gravity="center_vertical" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="20sp" android:maxLines="1" />
++            <TextView android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginVertical="4dp" android:background="#61000000" />
++            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Total Savings" android:textSize="11sp" android:textColor="#666666" android:maxLines="1" />
++            <TextView android:layout_width="match_parent" android:id="@+id/savings" android:layout_height="22dp" android:textColor="#8A000000" android:textStyle="bold" android:fontFamily="monospace" android:gravity="center_vertical" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="16sp" android:maxLines="1" />
++        </LinearLayout>
++        <!-- Income & Expense -->
++        <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:orientation="vertical">
++            <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginBottom="6dp" android:orientation="vertical" android:gravity="center_vertical" android:paddingHorizontal="10dp" android:background="@drawable/widget_card">
++                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Money In" android:textSize="11sp" android:textColor="#666666" android:maxLines="1" />
++                <TextView android:layout_width="match_parent" android:id="@+id/income" android:layout_height="20dp" android:textColor="#008000" android:textStyle="bold" android:fontFamily="monospace" android:gravity="center_vertical" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="14sp" android:maxLines="1" />
++            </LinearLayout>
++            <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="vertical" android:gravity="center_vertical" android:paddingHorizontal="10dp" android:background="@drawable/widget_card">
++                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Money Out" android:textSize="11sp" android:textColor="#666666" android:maxLines="1" />
++                <TextView android:layout_width="match_parent" android:id="@+id/expense" android:layout_height="20dp" android:textColor="#FF0000" android:textStyle="bold" android:fontFamily="monospace" android:gravity="center_vertical" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="14sp" android:maxLines="1" />
++            </LinearLayout>
++        </LinearLayout>
++    </LinearLayout>
++    <TextView android:id="@+id/add" android:layout_width="match_parent" android:layout_height="36dp" android:layout_marginTop="8dp"
++        android:gravity="center" android:text="+ Tambah Transaksi" android:textSize="13sp" android:textStyle="bold"
++        android:textColor="#FFFFFF" android:background="@drawable/widget_button" />
++</LinearLayout>
+diff --git a/android/app/src/main/res/xml/dompet_widget_info.xml b/android/app/src/main/res/xml/dompet_widget_info.xml
+new file mode 100644
+index 0000000..186a933
+--- /dev/null
++++ b/android/app/src/main/res/xml/dompet_widget_info.xml
+@@ -0,0 +1,8 @@
++<?xml version="1.0" encoding="utf-8"?>
++<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
++    android:minWidth="250dp" android:minHeight="180dp"
++    android:targetCellWidth="4" android:targetCellHeight="3"
++    android:resizeMode="horizontal|vertical"
++    android:updatePeriodMillis="0"
++    android:initialLayout="@layout/dompet_widget"
++    android:widgetCategory="home_screen" />
+diff --git a/lib/core/services/home_widget_service.dart b/lib/core/services/home_widget_service.dart
+new file mode 100644
+index 0000000..3b83c84
+--- /dev/null
++++ b/lib/core/services/home_widget_service.dart
+@@ -0,0 +1,67 @@
++import 'package:atur_dompet/config/utils/format_helper.dart';
++import 'package:atur_dompet/config/utils/route.dart';
++import 'package:flutter/foundation.dart';
++import 'package:get/get.dart';
++import 'package:home_widget/home_widget.dart';
++import 'package:intl/intl.dart';
++
++class HomeWidgetService {
++  static const _provider = 'com.salsabilafnp.atur_dompet.DompetWidgetProvider';
++  static Uri? _pending;
++  static bool _listening = false;
++
++  static bool get _supported =>
++      !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
++
++  /// Panggil sekali dari main().
++  static Future<void> init() async {
++    if (!_supported || _listening) return;
++    _listening = true;
++    HomeWidget.widgetClicked.listen((uri) {
++      _pending = uri;
++      // Kalau home belum siap, dibuka nanti oleh openPending().
++      if (Get.currentRoute == RouteNames.home) openPending();
++    });
++    _pending = await HomeWidget.initiallyLaunchedFromHomeWidget();
++  }
++
++  static void openPending() {
++    final uri = _pending;
++    _pending = null;
++    if (uri?.host == 'add-transaction') {
++      Get.toNamed(RouteNames.addTransaction);
++    }
++  }
++
++  static Future<void> update({
++    required double main,
++    required double savings,
++    required double income,
++    required double expense,
++  }) {
++    final money = FormatHelper.currencyFormatter;
++    return _save({
++      'main': money.format(main),
++      'savings': money.format(savings),
++      'income': '+ ${money.format(income)}',
++      'expense': '- ${money.format(expense)}',
++      'month': DateFormat('MMMM yyyy', 'id_ID').format(DateTime.now()),
++    });
++  }
++
++  /// Hapus data dari widget saat logout.
++  static Future<void> clear() =>
++      _save({'main': null, 'savings': null, 'income': null, 'expense': null, 'month': null});
++
++  static Future<void> _save(Map<String, String?> data) async {
++    if (!_supported) return;
++    try {
++      for (final e in data.entries) {
++        await HomeWidget.saveWidgetData<String>(e.key, e.value);
++      }
++      await HomeWidget.updateWidget(qualifiedAndroidName: _provider);
++    } catch (e) {
++      debugPrint('Update widget gagal: $e');
++    }
++  }
++}
+diff --git a/lib/main.dart b/lib/main.dart
+index 52eff69..67d4f7d 100644
+--- a/lib/main.dart
++++ b/lib/main.dart
+@@ -1,3 +1,4 @@
++import 'package:atur_dompet/core/services/home_widget_service.dart';
+ import 'package:atur_dompet/config/theme/app_theme.dart';
+ import 'package:atur_dompet/config/utils/dictionary.dart';
+ import 'package:atur_dompet/config/utils/route.dart';
+@@ -23,6 +24,8 @@ Future<void> main() async {
+     debugPrint('Init notifikasi gagal: $e');
+   }
+ 
++  await HomeWidgetService.init();
++
+   final authRepo = Get.put(AuthRepository());
+   Get.put(AuthController(authRepo), permanent: true);
+ 
+diff --git a/lib/modules/auth/controller/auth_controller.dart b/lib/modules/auth/controller/auth_controller.dart
+index 9c49303..c975afc 100644
+--- a/lib/modules/auth/controller/auth_controller.dart
++++ b/lib/modules/auth/controller/auth_controller.dart
+@@ -1,3 +1,4 @@
++import 'package:atur_dompet/core/services/home_widget_service.dart';
+ import 'dart:async';
+ import 'dart:developer';
+ 
+@@ -62,6 +63,7 @@ class AuthController extends GetxController {
+         await fetchProfileData(currentUser.value!.id);
+       } else {
+         userProfile.value = null;
++        await HomeWidgetService.clear();
+       }
+     });
+   }
+diff --git a/lib/modules/dashboard/controllers/home_controller.dart b/lib/modules/dashboard/controllers/home_controller.dart
+index ebd10a7..20c1ca7 100644
+--- a/lib/modules/dashboard/controllers/home_controller.dart
++++ b/lib/modules/dashboard/controllers/home_controller.dart
+@@ -1,3 +1,4 @@
++import 'package:atur_dompet/core/services/home_widget_service.dart';
+ import 'package:atur_dompet/config/utils/category_helper.dart';
+ import 'package:atur_dompet/config/utils/dictionary.dart';
+ import 'package:atur_dompet/config/utils/enum.dart';
+@@ -32,6 +33,32 @@ class HomeController extends GetxController {
+   final moneyOutSelected = true.obs;
+   final selectedMonth = DateTime(DateTime.now().year, DateTime.now().month).obs;
+ 
++  @override
++  void onInit() {
++    super.onInit();
++    everAll([
++      walletC.mainWallets,
++      walletC.savingsWallets,
++      trxC.allTransactions,
++    ], (_) => _syncWidget());
++  }
++
++  @override
++  void onReady() {
++    super.onReady();
++    HomeWidgetService.openPending();
++  }
++
++  void _syncWidget() {
++    final now = DateTime.now();
++    HomeWidgetService.update(
++      main: calculateTotalBalance(walletC.mainWallets),
++      savings: calculateTotalBalance(walletC.savingsWallets),
++      income: monthIncome(now),
++      expense: monthExpense(now),
++    );
++  }
++
+   void setBreakdownTab(bool value) => breakdownTab.value = value;
+   void setMoneySide(bool value) => moneyOutSelected.value = value;
+ 
+diff --git a/pubspec.yaml b/pubspec.yaml
+index 2881ba2..9fabfc0 100644
+--- a/pubspec.yaml
++++ b/pubspec.yaml
+@@ -31,6 +31,7 @@ dependencies:
+   flutter_timezone: ^5.1.1
+   app_settings: '>=6.1.1 <8.0.0'
+   shared_preferences: ^2.5.5
++  home_widget: ^0.11.0
+ 
+ dev_dependencies:
+   flutter_test:

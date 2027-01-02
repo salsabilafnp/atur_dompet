@@ -1,3 +1,4 @@
+import 'package:atur_dompet/core/services/home_widget_service.dart';
 import 'package:atur_dompet/config/theme/app_theme.dart';
 import 'package:atur_dompet/config/utils/dictionary.dart';
 import 'package:atur_dompet/config/utils/route.dart';
@@ -22,6 +23,8 @@ Future<void> main() async {
   } catch (e) {
     debugPrint('Init notifikasi gagal: $e');
   }
+
+  await HomeWidgetService.init();
 
   final authRepo = Get.put(AuthRepository());
   Get.put(AuthController(authRepo), permanent: true);

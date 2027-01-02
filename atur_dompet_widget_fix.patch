@@ -1,0 +1,49 @@
+diff --git a/lib/core/services/home_widget_service.dart b/lib/core/services/home_widget_service.dart
+index 3b83c84..d0cf364 100644
+--- a/lib/core/services/home_widget_service.dart
++++ b/lib/core/services/home_widget_service.dart
+@@ -60,6 +60,7 @@ class HomeWidgetService {
+         await HomeWidget.saveWidgetData<String>(e.key, e.value);
+       }
+       await HomeWidget.updateWidget(qualifiedAndroidName: _provider);
++      debugPrint('Widget diperbarui (${data.length} nilai)');
+     } catch (e) {
+       debugPrint('Update widget gagal: $e');
+     }
+diff --git a/lib/modules/dashboard/controllers/home_controller.dart b/lib/modules/dashboard/controllers/home_controller.dart
+index 20c1ca7..791d68f 100644
+--- a/lib/modules/dashboard/controllers/home_controller.dart
++++ b/lib/modules/dashboard/controllers/home_controller.dart
+@@ -9,6 +9,7 @@ import 'package:atur_dompet/core/models/wallet.dart';
+ import 'package:atur_dompet/modules/categories/controllers/category_controller.dart';
+ import 'package:atur_dompet/modules/transactions/controllers/transaction_controller.dart';
+ import 'package:atur_dompet/modules/wallets/controllers/wallet_controller.dart';
++import 'package:flutter/foundation.dart' show debugPrint;
+ import 'package:get/get.dart';
+ 
+ class MonthlyTotal {
+@@ -40,16 +41,24 @@ class HomeController extends GetxController {
+       walletC.mainWallets,
+       walletC.savingsWallets,
+       trxC.allTransactions,
++      walletC.isLoading,
++      trxC.isLoading,
+     ], (_) => _syncWidget());
+   }
+ 
+   @override
+   void onReady() {
+     super.onReady();
++    // Data bisa saja sudah termuat sebelum listener di atas terpasang.
++    _syncWidget();
+     HomeWidgetService.openPending();
+   }
+ 
+   void _syncWidget() {
++    if (walletC.isLoading.value || trxC.isLoading.value) return;
++    // Jangan kirim Rp 0 kalau data belum ada atau gagal dimuat.
++    if (walletC.mainWallets.isEmpty && walletC.savingsWallets.isEmpty) return;
++    debugPrint('Sinkron widget');
+     final now = DateTime.now();
+     HomeWidgetService.update(
+       main: calculateTotalBalance(walletC.mainWallets),
